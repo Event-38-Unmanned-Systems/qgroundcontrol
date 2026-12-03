@@ -30,6 +30,7 @@ const char* LandingComplexItem::_jsonUseLoiterToAltKey          = "useLoiterToAl
 const char* LandingComplexItem::_jsonStopTakingPhotosKey        = "stopTakingPhotos";
 const char* LandingComplexItem::_jsonStopTakingVideoKey         = "stopVideoPhotos";
 const char* LandingComplexItem::_jsonTerrainApproachKey         = "terrainApproach";
+const char* LandingComplexItem::_jsonTransitionAltKey           = "transitionAlt";
 const char* LandingComplexItem::_jsonAltTerFrameKey             = "AltFrame";
 const char* LandingComplexItem::finalApproachToLandDistanceName = "LandingDistance";
 const char* LandingComplexItem::landingHeadingName              = "LandingHeading";
@@ -307,6 +308,13 @@ void LandingComplexItem::recalcFlightPath(void){
 
 void LandingComplexItem::_recalcFromCoordinateChange(void)
 {
+    // While loading, the facts are set one at a time and this would run part way through. Its last line clears
+    // _ignoreRecalcSignals, which then let the loiter radius/direction from the file move the loiter point to the
+    // default heading. _load() calls this once at the end instead.
+    if (_loading) {
+        return;
+    }
+
     // Fixed:
     //      land
     //      loiter
@@ -816,6 +824,7 @@ QJsonObject LandingComplexItem::_save(void)
     saveObject[_jsonLandingCoordinateKey] = jsonCoordinate;
 
     saveObject[_jsonTerrainApproachKey] = terrainApproach()->rawValue().toDouble();
+    saveObject[_jsonTransitionAltKey] = transitionAlt()->rawValue().toDouble();
 
     if (_landingAltMode == QGroundControlQmlGlobal::AltitudeModeTerrainFrame){
         saveObject[_jsonAltTerFrameKey]        = true;
@@ -849,6 +858,7 @@ bool LandingComplexItem::_load(const QJsonObject& complexObject, int sequenceNum
         { _jsonUseLoiterToAltKey,                       QJsonValue::Bool,   false },
         { _jsonAltTerFrameKey,                          QJsonValue::Bool,   false },
         { _jsonTerrainApproachKey,                      QJsonValue::Double, false },
+        { _jsonTransitionAltKey,                        QJsonValue::Double, false },
     };
     if (!JsonHelper::validateKeys(complexObject, keyInfoList, errorString)) {
         return false;
@@ -904,9 +914,12 @@ bool LandingComplexItem::_load(const QJsonObject& complexObject, int sequenceNum
         _altitudesAreRelative = complexObject[_jsonAltitudesAreRelativeKey].toBool();
     }
 
+    _loading = true;
+
     QGeoCoordinate coordinate;
     QString finalApproachKey = complexObject.contains(_jsonFinalApproachCoordinateKey) ? _jsonFinalApproachCoordinateKey : _jsonDeprecatedLoiterCoordinateKey;
     if (!JsonHelper::loadGeoCoordinate(complexObject[finalApproachKey], true /* altitudeRequired */, coordinate, errorString)) {
+        _loading = false;
         return false;
     }
     _finalApproachCoordinate = coordinate;
@@ -915,6 +928,7 @@ bool LandingComplexItem::_load(const QJsonObject& complexObject, int sequenceNum
     finalApproachAltitude()->setRawValue(coordinate.altitude());
 
     if (!JsonHelper::loadGeoCoordinate(complexObject[_jsonLandingCoordinateKey], true /* altitudeRequired */, coordinate, errorString)) {
+        _loading = false;
         return false;
     }
     _landingCoordinate = coordinate;
@@ -932,9 +946,15 @@ bool LandingComplexItem::_load(const QJsonObject& complexObject, int sequenceNum
     useLoiterToAlt()->setRawValue(complexObject[_jsonUseLoiterToAltKey].toBool(true));
     stopTakingPhotos()->setRawValue(complexObject[_jsonStopTakingPhotosKey].toBool(false));
     stopTakingVideo()->setRawValue(complexObject[_jsonStopTakingVideoKey].toBool(false));
+    // The transition altitude is editable but wasn't saved; older plans don't have it: keep the default
+    if (complexObject.contains(_jsonTransitionAltKey)) {
+        transitionAlt()->setRawValue(complexObject[_jsonTransitionAltKey].toDouble());
+    }
 
-    _calcGlideSlope();
+    // The glide slope is calculated by _recalcFromCoordinateChange() below, from the loaded geometry. It used to be
+    // calculated here from the default landing distance, which could change the distance before the heading was known.
 
+    _loading                = false;
     _landingCoordSet        = true;
     _ignoreRecalcSignals    = false;
     _updateTerrainAltitude2();

@@ -201,6 +201,7 @@ protected:
     QGeoCoordinate  _landingCoordinate;
     bool            _landingCoordSet            = false;
     bool            _ignoreRecalcSignals        = false;
+    bool            _loading                    = false;    ///< true while _load() is reading a plan: _recalcFromCoordinateChange() does nothing
     bool            _altitudesAreRelative       = true;
 
     static const char* _jsonFinalApproachCoordinateKey;
@@ -209,6 +210,7 @@ protected:
     static const char* _jsonLandingCoordinateKey;
     static const char* _jsonAltitudesAreRelativeKey;
     static const char* _jsonUseLoiterToAltKey;
+    static const char* _jsonTransitionAltKey;
     static const char* _jsonStopTakingPhotosKey;
     static const char* _jsonStopTakingVideoKey;
     static const char* _jsonTerrainApproachKey;
