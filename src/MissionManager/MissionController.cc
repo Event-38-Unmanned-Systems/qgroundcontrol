@@ -1247,7 +1247,10 @@ FlightPathSegment* MissionController::_addFlightPathSegment(FlightPathSegmentHas
 
     if (prevItemPairHashTable.contains(pair) && !(mavlinkTerrainFrame)) {
         // Pair already exists and connected, just re-use
-         if (pair.second->commandName() == "Landing Pattern" || "Survey" || "Corridor Scan"){
+         // Compare the name against each type (the old `name == "A" || "B" || "C"` was always true, so every
+         // segment was rebuilt on every recalc instead of being re-used).
+         const QString name = pair.second->commandName();
+         if (name == "Landing Pattern" || name == "Survey" || name == "Corridor Scan"){
              prevItemPairHashTable.remove(pair);
              segment = _createFlightPathSegmentWorker(pair, mavlinkTerrainFrame);
              _flightPathSegmentHashTable[pair] = segment;
@@ -1319,7 +1322,6 @@ void MissionController::_recalcFlightPathSegments(void)
     bool                signalSplitSegmentChanged = false;
 
     qCDebug(MissionControllerLog) << "_recalcFlightPathSegments homePositionValid" << homePositionValid;
-    qDebug() << "_recalcFlightPathSegments homePositionValid" << homePositionValid;
 
     FlightPathSegmentHashTable oldSegmentTable = _flightPathSegmentHashTable;
 
