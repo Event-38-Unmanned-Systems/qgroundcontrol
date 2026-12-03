@@ -245,6 +245,8 @@ protected:
     void    _buildActionList        (Vehicle* activeVehicle);
 
     void    _pitchStep              (double direction);
+    void    _connectTrilliumSettings();
+    void    _sendTrilliumRate       ();
     void    _yawStep                (double direction);
     void    _nextVisionstreamSwitch  ();
     void    _nextVisionsetMode  (double mode);
@@ -255,6 +257,16 @@ protected:
     double  _localYaw       = 0.0;
     double  _localPitch     = 0.0;
     double  _localZoom      = 0.0;
+
+    // Trillium gimbal mapping (sticks + Gimbal Up/Down/Left/Right -> pan/tilt rate). Settings cached from the
+    // Video settings on the main thread, read on the joystick thread like the other joystick settings.
+    float   _trilliumStickPitch = 0.0f;
+    float   _trilliumStickYaw   = 0.0f;
+    bool    _trilliumInfrared   = false;  // EO/IR toggle state
+    double  _trilliumMaxRate    = 30.0;   // deg/s at full deflection
+    bool    _trilliumInvertPan  = false;
+    bool    _trilliumInvertTilt = false;
+    bool    _trilliumEnabled    = true;   // Trillium in use: don't also send NextVision DO_DIGICAM_CONTROL
     double _lastknownStream = 1; //camera starts in VIS 0 = VIS 1 = IR
     double _lastRecordingState = 1; //camera starts not recording stop = 0 start = 1
     double _lastknownmode = 2; //camera starts in obs 3 = obs 2 = holdcoord
@@ -391,6 +403,16 @@ private:
     static const char* _buttonActionGimbalLeft;
     static const char* _buttonActionGimbalRight;
     static const char* _buttonActionGimbalCenter;
+    static const char* _buttonActionTrilliumZoomIn;
+    static const char* _buttonActionTrilliumZoomOut;
+    static const char* _buttonActionTrilliumSwitchCamera;
+    static const char* _buttonActionTrilliumPointForward;
+    static const char* _buttonActionTrilliumPointDown;
+    static const char* _buttonActionTrilliumRecord;
+    static const char* _buttonActionTrilliumControlMode;
+    static const char* _buttonActionTrilliumModeRate;
+    static const char* _buttonActionTrilliumModeGeoRate;
+    static const char* _buttonActionTrilliumModeScene;
     static const char* _buttonActionEmergencyStop;
 
 private slots:

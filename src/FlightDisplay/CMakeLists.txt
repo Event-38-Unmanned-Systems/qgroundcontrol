@@ -42,6 +42,9 @@ add_custom_target(FligthDisplayQml
 		RoverChecklist.qml
 		SubChecklist.qml
 		TelemetryValuesBar.qml
+		TrilliumCameraRail.qml
+		TrilliumRailButton.qml
+		TrilliumStyle.qml
 		TerrainProgress.qml
 		VehicleWarnings.qml
 		VirtualJoystick.qml

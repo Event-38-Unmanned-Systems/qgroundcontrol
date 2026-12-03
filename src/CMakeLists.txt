@@ -146,6 +146,7 @@ if (${QGC_GST_TAISYNC_ENABLED})
   add_subdirectory(Taisync)
 endif ()
 add_subdirectory(Terrain)
+add_subdirectory(Trillium)
 add_subdirectory(uas)
 add_subdirectory(Vehicle)
 add_subdirectory(VehicleSetup)
@@ -182,6 +183,7 @@ target_link_libraries(qgc
 		QtLocationPlugin
 		Settings
 		Terrain
+		Trillium
 		uas
 		ui
 		Vehicle

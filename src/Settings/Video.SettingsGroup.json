@@ -129,6 +129,55 @@
     "default":     false
 },
 {
+    "name":             "trilliumAutoStart",
+    "shortDesc": "Auto-start Trillium gimbal video",
+    "longDesc":  "Connect to a Trillium (Orion) gimbal at startup and command it to stream video to this computer, so video works without SkyLink.",
+    "type":             "bool",
+    "default":     true
+},
+{
+    "name":             "trilliumGimbalIp",
+    "shortDesc": "Trillium gimbal IP address",
+    "longDesc":  "IP address of the Trillium gimbal. Leave blank to find the gimbal automatically on the network.",
+    "type":             "string",
+    "default":     ""
+},
+{
+    "name":             "trilliumMaxRate",
+    "shortDesc": "Trillium joystick max pan/tilt rate",
+    "longDesc":  "Pan/tilt speed of the Trillium gimbal at full joystick deflection.",
+    "type":             "double",
+    "units":            "deg/s",
+    "min":              1,
+    "max":              180,
+    "decimalPlaces":    0,
+    "default":     30
+},
+{
+    "name":             "trilliumMaxZoom",
+    "shortDesc": "Trillium maximum zoom",
+    "longDesc":  "Zoom level the zoom-in button drives toward (1 = full wide). The gimbal stops at its own limit; releasing the button stops the lens where it is.",
+    "type":             "double",
+    "min":              1,
+    "max":              200,
+    "decimalPlaces":    1,
+    "default":     30
+},
+{
+    "name":             "trilliumInvertStickPan",
+    "shortDesc": "Invert Trillium joystick pan",
+    "longDesc":  "Reverse the pan direction of the gimbal joystick stick.",
+    "type":             "bool",
+    "default":     false
+},
+{
+    "name":             "trilliumInvertStickTilt",
+    "shortDesc": "Invert Trillium joystick tilt",
+    "longDesc":  "Reverse the tilt direction of the gimbal joystick stick.",
+    "type":             "bool",
+    "default":     false
+},
+{
     "name":             "forceVideoDecoder",
     "shortDesc":        "Force specific category of video decode",
     "longDesc":         "Force the change of prioritization between video decode methods, allowing the user to force some video hardware decode plugins if necessary.",

@@ -16,8 +16,14 @@
 #include "VideoManager.h"
 #include "QGCCameraManager.h"
 #include "QGCCameraControl.h"
+#include "TrilliumGimbal.h"
+#include "SettingsManager.h"
+#include "VideoSettings.h"
 
 #include <QSettings>
+
+#include <algorithm>
+#include <iterator>
 
 QGC_LOGGING_CATEGORY(JoystickLog,       "JoystickLog")
 QGC_LOGGING_CATEGORY(JoystickValuesLog, "JoystickValuesLog")
@@ -73,6 +79,17 @@ const char* Joystick::_buttonActionnextVisionstillcapture = QT_TR_NOOP("Still Ca
 const char* Joystick::_buttonActionnextVisionZoomIn = QT_TR_NOOP("Zoom In");
 const char* Joystick::_buttonActionnextVisionZoomOut = QT_TR_NOOP("Zoom Out");
 
+const char* Joystick::_buttonActionTrilliumZoomIn =         QT_TR_NOOP("Trillium Zoom In");
+const char* Joystick::_buttonActionTrilliumZoomOut =        QT_TR_NOOP("Trillium Zoom Out");
+const char* Joystick::_buttonActionTrilliumSwitchCamera =   QT_TR_NOOP("Trillium Switch Camera (EO/IR)");
+const char* Joystick::_buttonActionTrilliumPointForward =   QT_TR_NOOP("Trillium Point Forward");
+const char* Joystick::_buttonActionTrilliumPointDown =      QT_TR_NOOP("Trillium Point Down");
+const char* Joystick::_buttonActionTrilliumRecord =         QT_TR_NOOP("Trillium Start/Stop Recording");
+const char* Joystick::_buttonActionTrilliumControlMode =    QT_TR_NOOP("Trillium Control Mode (Rate/Geo rate/Scene)");
+const char* Joystick::_buttonActionTrilliumModeRate =       QT_TR_NOOP("Trillium Mode: Rate");
+const char* Joystick::_buttonActionTrilliumModeGeoRate =    QT_TR_NOOP("Trillium Mode: Geo rate");
+const char* Joystick::_buttonActionTrilliumModeScene =      QT_TR_NOOP("Trillium Mode: Scene");
+
 
 
 
@@ -121,6 +138,7 @@ AssignableButtonAction::AssignableButtonAction(QObject* parent, QString action_,
 {
 }
 
+
 Joystick::Joystick(const QString& name, int axisCount, int buttonCount, int hatCount, MultiVehicleManager* multiVehicleManager)
     : _name(name)
     , _axisCount(axisCount)
@@ -143,6 +161,7 @@ Joystick::Joystick(const QString& name, int axisCount, int buttonCount, int hatC
     _buildActionList(_multiVehicleManager->activeVehicle());
     _updateTXModeSettingsKey(_multiVehicleManager->activeVehicle());
     _loadSettings();
+    _connectTrilliumSettings();
     connect(_multiVehicleManager, &MultiVehicleManager::activeVehicleChanged, this, &Joystick::_activeVehicleChanged);
 
     _customMavCommands = JoystickMavCommand::load("JoystickMavCommands.json");
@@ -519,6 +538,7 @@ void Joystick::run()
 void Joystick::_handleButtons()
 {
     int lastBbuttonValues[256];
+    std::fill(std::begin(lastBbuttonValues), std::end(lastBbuttonValues), static_cast<int>(BUTTON_UP));
     //-- Update button states
     for (int buttonIndex = 0; buttonIndex < _buttonCount; buttonIndex++) {
         bool newButtonValue = _getButton(buttonIndex);
@@ -540,6 +560,9 @@ void Joystick::_handleButtons()
             int rgButtonValueIndex = hatIndex*numHatButtons + hatButtonIndex + _buttonCount;
             // Get hat value from joystick
             bool newButtonValue = _getHat(hatIndex, hatButtonIndex);
+            // Remember the previous state so a hat (D-pad) release is detected below, like a normal button
+            if(rgButtonValueIndex < 256)
+                lastBbuttonValues[rgButtonValueIndex] = _rgButtonValues[rgButtonValueIndex];
             if (newButtonValue && _rgButtonValues[rgButtonValueIndex] == BUTTON_UP) {
                 _rgButtonValues[rgButtonValueIndex] = BUTTON_DOWN;
                 emit rawButtonPressedChanged(rgButtonValueIndex, newButtonValue);
@@ -710,6 +733,16 @@ void Joystick::_handleAxis()
                 }
             }
             emit axisValues(roll, pitch, yaw, throttle);
+
+            if (_gimbalJS && _axisCount > 4) {
+                _trilliumStickPitch = gimbalPitch;
+                _trilliumStickYaw   = gimbalRoll;
+            } else {
+                _trilliumStickPitch = 0.0f;
+                _trilliumStickYaw   = 0.0f;
+            }
+            // Every axis update, so the gimbal's rate watchdog stays fed while the joystick is active
+            _sendTrilliumRate();
 
             uint16_t shortButtons = static_cast<uint16_t>(buttonPressedBits & 0xFFFF);
             _activeVehicle->sendJoystickDataThreadSafe(roll, pitch, yaw, throttle,gimbalRoll,gimbalPitch, shortButtons);
@@ -1096,7 +1129,13 @@ void Joystick::_executeButtonAction(const QString& action, bool buttonDown)
         if (buttonDown) _nextVisionsetMode(14);
     }
     else if(action == _buttonActionnextVisionTrackCoordinate) {
-        if (buttonDown) _nextVisionTrackOnPosition(640,360,0);
+        if (buttonDown) {
+            if (_trilliumEnabled) {
+                TrilliumGimbal::startTracking(0.0f, 0.0f);   // Trillium: track what is in the centre of the picture
+            } else {
+                _nextVisionTrackOnPosition(640,360,0);
+            }
+        }
     }
     else if(action == _buttonActionnextVisionRecordStartStop){
             if (buttonDown) _nextVisionRecordChange();
@@ -1161,6 +1200,30 @@ void Joystick::_executeButtonAction(const QString& action, bool buttonDown)
             _localYaw   = 0.0;
             emit gimbalControlValue(0.0, 0.0,0.0);
         }
+    } else if(action == _buttonActionTrilliumZoomIn) {
+        TrilliumGimbal::setZoomDirection(buttonDown ? 1 : 0);   // one zoom step per press, more while held
+    } else if(action == _buttonActionTrilliumZoomOut) {
+        TrilliumGimbal::setZoomDirection(buttonDown ? -1 : 0);
+    } else if(action == _buttonActionTrilliumSwitchCamera) {
+        if (buttonDown) {
+            _trilliumInfrared = !_trilliumInfrared;   // EO <-> IR
+            TrilliumGimbal::selectCameraKind(_trilliumInfrared ? TrilliumGimbal::CameraKind::Infrared
+                                                               : TrilliumGimbal::CameraKind::Visible);
+        }
+    } else if(action == _buttonActionTrilliumPointForward) {
+        if (buttonDown) TrilliumGimbal::pointAt(0.0f, 0.0f);
+    } else if(action == _buttonActionTrilliumPointDown) {
+        if (buttonDown) TrilliumGimbal::pointAt(0.0f, -90.0f);
+    } else if(action == _buttonActionTrilliumRecord) {
+        if (buttonDown) TrilliumGimbal::toggleRecording();   // gimbal's onboard recorder
+    } else if(action == _buttonActionTrilliumControlMode) {
+        if (buttonDown) TrilliumGimbal::nextControlMode();
+    } else if(action == _buttonActionTrilliumModeRate) {
+        if (buttonDown) TrilliumGimbal::selectControlMode(TrilliumOrion::kModeRate);
+    } else if(action == _buttonActionTrilliumModeGeoRate) {
+        if (buttonDown) TrilliumGimbal::selectControlMode(TrilliumOrion::kModeGeoRate);
+    } else if(action == _buttonActionTrilliumModeScene) {
+        if (buttonDown) TrilliumGimbal::selectControlMode(TrilliumOrion::kModeScene);
     } else if(action == _buttonActionEmergencyStop) {
       if(buttonDown) emit emergencyStop();
     } else {
@@ -1181,7 +1244,10 @@ void Joystick::_pitchStep(double direction)
     _localPitch += static_cast<double>(direction);
     if(_localPitch < -1) _localPitch = -1;
     if(_localPitch >  1) _localPitch =  1;
-    emit gimbalControlValue(_localPitch, _localYaw,_localZoom);
+    if (!_trilliumEnabled) {
+        emit gimbalControlValue(_localPitch, _localYaw,_localZoom);   // NextVision (MAV_CMD_DO_DIGICAM_CONTROL)
+    }
+    _sendTrilliumRate();
 }
 
 void Joystick::_yawStep(double direction)
@@ -1189,8 +1255,48 @@ void Joystick::_yawStep(double direction)
     _localYaw += static_cast<double>(direction);
     if(_localPitch < -1) _localPitch = -1;
     if(_localPitch >  1) _localPitch =  1;
-    emit gimbalControlValue(_localPitch, _localYaw,_localZoom);
+    if (!_trilliumEnabled) {
+        emit gimbalControlValue(_localPitch, _localYaw,_localZoom);   // NextVision (MAV_CMD_DO_DIGICAM_CONTROL)
+    }
+    _sendTrilliumRate();
 }
+
+/// Trillium gimbal: gimbal sticks plus Gimbal Up/Down/Left/Right buttons -> pan/tilt rate.
+/// Sticks are proportional (-1..1). Buttons give full rate while held: _localPitch/_localYaw ramp up in 0.2 steps
+/// for NextVision, so only their sign is used here. Button yaw is positive to the left, gimbal pan to the right.
+void Joystick::_sendTrilliumRate()
+{
+    const float stickPan   = _trilliumInvertPan  ? -_trilliumStickYaw   : _trilliumStickYaw;
+    const float stickTilt  = _trilliumInvertTilt ? -_trilliumStickPitch : _trilliumStickPitch;
+    const float buttonPan  = _localYaw   > 0.0 ? -1.0f : (_localYaw   < 0.0 ? 1.0f : 0.0f);
+    const float buttonTilt = _localPitch > 0.0 ?  1.0f : (_localPitch < 0.0 ? -1.0f : 0.0f);
+    const float pan  = qBound(-1.0f, stickPan  + buttonPan,  1.0f);
+    const float tilt = qBound(-1.0f, stickTilt + buttonTilt, 1.0f);
+    const float maxRate = static_cast<float>(_trilliumMaxRate);
+    TrilliumGimbal::setPanTiltRate(pan * maxRate, tilt * maxRate);
+}
+
+/// Keep the Trillium settings (Video settings) cached for the joystick thread. With the Trillium enabled, the Gimbal
+/// Up/Down/Left/Right buttons drive only the Trillium, not the NextVision DO_DIGICAM_CONTROL path.
+void Joystick::_connectTrilliumSettings()
+{
+    VideoSettings* const settings = qgcApp()->toolbox()->settingsManager()->videoSettings();
+    Fact* const enabledFact    = settings->trilliumAutoStart();
+    Fact* const maxRateFact    = settings->trilliumMaxRate();
+    Fact* const invertPanFact  = settings->trilliumInvertStickPan();
+    Fact* const invertTiltFact = settings->trilliumInvertStickTilt();
+    auto update = [this, enabledFact, maxRateFact, invertPanFact, invertTiltFact]() {
+        _trilliumEnabled    = enabledFact->rawValue().toBool();
+        _trilliumMaxRate    = maxRateFact->rawValue().toDouble();
+        _trilliumInvertPan  = invertPanFact->rawValue().toBool();
+        _trilliumInvertTilt = invertTiltFact->rawValue().toBool();
+    };
+    update();
+    for (Fact* const fact : {enabledFact, maxRateFact, invertPanFact, invertTiltFact}) {
+        connect(fact, &Fact::rawValueChanged, this, update);
+    }
+}
+
 void Joystick::_nextVisionsetMode(double mode)
 {
     emit nextVisionsetMode(mode);
@@ -1308,6 +1414,18 @@ void Joystick::_buildActionList(Vehicle* activeVehicle)
     _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionGimbalUp,      true));
     _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionGimbalLeft,    true));
     _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionGimbalRight,   true));
+
+    //Trillium gimbal
+    _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionTrilliumZoomIn));
+    _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionTrilliumZoomOut));
+    _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionTrilliumSwitchCamera));
+    _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionTrilliumPointForward));
+    _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionTrilliumPointDown));
+    _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionTrilliumRecord));
+    _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionTrilliumControlMode));
+    _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionTrilliumModeRate));
+    _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionTrilliumModeGeoRate));
+    _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionTrilliumModeScene));
 
     //_assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionGimbalCenter));
     //_assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionEmergencyStop));

@@ -32,6 +32,7 @@
 #if defined(QGC_GST_STREAMING)
 #include "GStreamer.h"
 #include "VideoSettings.h"
+#include "TrilliumGimbal.h"
 #else
 #include "GLVideoItemStub.h"
 #endif
@@ -104,6 +105,9 @@ VideoManager::setToolbox(QGCToolbox *toolbox)
    connect(_videoSettings->lowLatencyMode(),&Fact::rawValueChanged, this, &VideoManager::_lowLatencyModeChanged);
    MultiVehicleManager *pVehicleMgr = qgcApp()->toolbox()->multiVehicleManager();
    connect(pVehicleMgr, &MultiVehicleManager::activeVehicleChanged, this, &VideoManager::_setActiveVehicle);
+
+   // Trillium gimbal: starts its video and takes joystick control; configured from Video settings.
+   _trilliumGimbal = new TrilliumGimbal(_videoSettings, this);
 
 #if defined(QGC_GST_STREAMING)
     GStreamer::blacklist(static_cast<VideoSettings::VideoDecoderOptions>(_videoSettings->forceVideoDecoder()->rawValue().toInt()));
@@ -857,4 +861,9 @@ void
 VideoManager::_aspectRatioChanged()
 {
     emit aspectRatioChanged();
+}
+
+QObject* VideoManager::trilliumGimbal() const
+{
+    return _trilliumGimbal;
 }

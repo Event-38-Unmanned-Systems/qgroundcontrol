@@ -32,6 +32,12 @@ Item {
     anchors.top:    parent.top
     anchors.bottom: parent.bottom
 
+    // Hidden while a Trillium gimbal is connected: the autopilot's gimbal data would otherwise show the NextVision
+    // menu for the Trillium too. (The toolbar shows an indicator only when showIndicator is true.)
+    property var    _trillium:              QGroundControl.videoManager.trilliumGimbal
+    property bool   showIndicator:          !(_trillium && _trillium.present)
+    visible:                                showIndicator
+
     property var    _videoSettings:             QGroundControl.settingsManager.videoSettings
     property var    _activeVehicle:         QGroundControl.multiVehicleManager.activeVehicle
     property real _margins:         ScreenTools.defaultFontPixelHeight

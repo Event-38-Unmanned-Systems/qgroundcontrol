@@ -347,6 +347,63 @@ FlightMap {
             z:              QGroundControl.zOrderTopMost
         }
     }
+    // Trillium: direction indicator on the vehicle. A fixed-size wedge (on screen) pointing where the camera looks
+    // relative to the aircraft (heading + gimbal pan), as wide as the camera's horizontal field of view. Rotated like
+    // the vehicle icon (heading only, no map bearing), so the two always agree.
+    property var    _trillium:          QGroundControl.videoManager.trilliumGimbal
+    property bool   _trilliumIndicator: _trillium && _activeVehicle ? (_trillium.present && _trillium.telemetryValid && _activeVehicleCoordinate.isValid) : false
+
+    MapQuickItem {
+        visible:        _trilliumIndicator
+        z:              QGroundControl.zOrderMapItems
+        coordinate:     _activeVehicleCoordinate
+        anchorPoint.x:  trilliumWedgeItem.width / 2
+        anchorPoint.y:  trilliumWedgeItem.height / 2
+
+        // Same pattern as the vehicle icon (VehicleMapItem): a fixed container placed on the vehicle, the drawing
+        // rotated inside it about its centre (rotating the source item itself moves it off the vehicle).
+        sourceItem: Item {
+            id:         trilliumWedgeItem
+            width:      Math.round(ScreenTools.defaultFontPixelHeight * 14)
+            height:     width
+
+            Canvas {
+                id:         trilliumWedge
+                anchors.fill: parent
+                transform: Rotation {
+                    origin.x:   trilliumWedge.width / 2
+                    origin.y:   trilliumWedge.height / 2
+                    angle:      _trilliumIndicator ? (_activeVehicle.heading.rawValue + _trillium.pan) : 0
+                }
+
+                property real _halfFov: _trillium ? Math.min(80, Math.max(1, _trillium.hfov / 2)) : 10
+                on_HalfFovChanged:      requestPaint()
+
+                onPaint: {
+                    var ctx = getContext("2d")
+                    var c = width / 2
+                    var r = width / 2 - 2
+                    var a0 = (-90 - _halfFov) * Math.PI / 180
+                    var a1 = (-90 + _halfFov) * Math.PI / 180
+                    ctx.reset()
+                    // Fill fading out with distance from the vehicle
+                    var g = ctx.createRadialGradient(c, c, 0, c, c, r)
+                    g.addColorStop(0, Qt.rgba(0.53, 0.81, 0.98, 0.55))   // light blue
+                    g.addColorStop(1, Qt.rgba(0.53, 0.81, 0.98, 0.08))
+                    ctx.beginPath()
+                    ctx.moveTo(c, c)
+                    ctx.arc(c, c, r, a0, a1, false)
+                    ctx.closePath()
+                    ctx.fillStyle = g
+                    ctx.fill()
+                    ctx.lineWidth = 2
+                    ctx.strokeStyle = Qt.rgba(0.53, 0.81, 0.98, 0.9)
+                    ctx.stroke()
+                }
+            }
+        }
+    }
+
     property bool inGotoFlightMode: _activeVehicle ? _activeVehicle.flightMode === _activeVehicle.gotoFlightMode : false
     MapQuickItem {
         id:             activeGoToLocation

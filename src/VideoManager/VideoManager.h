@@ -25,6 +25,7 @@
 Q_DECLARE_LOGGING_CATEGORY(VideoManagerLog)
 
 class VideoSettings;
+class TrilliumGimbal;
 class Vehicle;
 class Joystick;
 
@@ -33,6 +34,7 @@ class VideoManager : public QGCTool
     Q_OBJECT
 
 public:
+    QObject*        trilliumGimbal  () const;
     VideoManager    (QGCApplication* app, QGCToolbox* toolbox);
     virtual ~VideoManager   ();
 
@@ -55,6 +57,7 @@ public:
     Q_PROPERTY(bool             decoding                READ    decoding                                    NOTIFY decodingChanged)
     Q_PROPERTY(bool             recording               READ    recording                                   NOTIFY recordingChanged)
     Q_PROPERTY(QSize            videoSize               READ    videoSize                                   NOTIFY videoSizeChanged)
+    Q_PROPERTY(QObject*         trilliumGimbal          READ    trilliumGimbal                              CONSTANT)   ///< TrilliumGimbal
 
     virtual bool        hasVideo            ();
     virtual bool        isGStreamer         ();
@@ -166,6 +169,7 @@ protected:
     bool                    _videoStarted[2]        = { false, false };
     bool                    _lowLatencyStreaming[2] = { false, false };
     QAtomicInteger<bool>    _streaming              = false;
+    TrilliumGimbal*         _trilliumGimbal         = nullptr;
     QAtomicInteger<bool>    _decoding               = false;
     QAtomicInteger<bool>    _recording              = false;
     QAtomicInteger<quint32> _videoSize              = 0;

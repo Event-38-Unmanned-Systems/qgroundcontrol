@@ -30,6 +30,8 @@ import QGroundControl.Palette       1.0
 import QGroundControl.ScreenTools   1.0
 import QGroundControl.Vehicle       1.0
 
+import QtQml                        2.15    // last, so Binding has restoreMode
+
 // This is the ui overlay layer for the widgets/tools for Fly View
 Item {
     id: _root
@@ -48,6 +50,9 @@ Item {
     property real   _toolsMargin:           ScreenTools.defaultFontPixelWidth * 0.75
     property rect   _centerViewport:        Qt.rect(0, 0, width, height)
     property real   _rightPanelWidth:       ScreenTools.defaultFontPixelWidth * 30
+    property var    _trillium:              QGroundControl.videoManager.trilliumGimbal
+    property bool   _trilliumActive:        _trillium ? _trillium.present : false   ///< a Trillium has answered (stays through link loss)
+    property bool   _showTrilliumRail:      _trilliumActive && multiVehiclePanelSelector.showSingleVehiclePanel
 
     QGCToolInsets {
         id:                     _totalToolInsets
@@ -110,7 +115,7 @@ Item {
         id:                         instrumentPanel
         anchors.margins:            _toolsMargin
         anchors.top:                multiVehiclePanelSelector.visible ? multiVehiclePanelSelector.bottom : parent.top
-        anchors.right:              parent.right
+        anchors.right:              _showTrilliumRail ? trilliumRail.left : parent.right
         width:                      _rightPanelWidth
         spacing:                    _toolsMargin
         visible:                    QGroundControl.corePlugin.options.flyView.showInstrumentPanel && multiVehiclePanelSelector.showSingleVehiclePanel
@@ -145,6 +150,30 @@ Item {
         ]
 
         property bool _verticalCenter: !QGroundControl.settingsManager.flyViewSettings.alternateInstrumentPanel.rawValue
+    }
+
+    // Trillium camera controls replace the camera panel while a Trillium gimbal is present.
+    Binding {
+        target:         photoVideoControl
+        property:       "visible"
+        value:          false
+        when:           _trilliumActive
+        restoreMode:    Binding.RestoreBindingOrValue
+    }
+
+    TrilliumCameraRail {
+        id:                     trilliumRail
+        anchors.right:          parent.right
+        anchors.rightMargin:    collapsed ? 0 : _toolsMargin   // folded: tab sits on the screen edge
+        // Centered in the space below the top-right corner, which the E38 custom overlay uses for its attitude
+        // indicator (about 6 lines of text tall).
+        y:                      _topReserve + Math.max(0, (parent.height - _topReserve - _toolsMargin - height) / 2)
+        availableHeight:        parent.height - _topReserve - _toolsMargin
+        visible:                _showTrilliumRail
+
+        property real _topReserve: ScreenTools.defaultFontPixelHeight * 6.5 + _toolsMargin
+        gimbal:                 _trillium
+        z:                      QGroundControl.zOrderWidgets
     }
 
     TelemetryValuesBar {
@@ -193,7 +222,7 @@ Item {
                     target: telemetryPanel
                     anchors.top: undefined
                     anchors.bottom: undefined
-                    anchors.right: parent.right
+                    anchors.right: _showTrilliumRail ? trilliumRail.left : parent.right
                     anchors.verticalCenter: parent.verticalCenter
                 }
             }
@@ -264,7 +293,7 @@ Item {
     MapScale {
         id:                 mapScale
         anchors.margins:    _toolsMargin
-        anchors.right:       parent.right
+        anchors.right:       _showTrilliumRail ? trilliumRail.left : parent.right
         anchors.bottom:        parent.bottom
         mapControl:         _mapControl
         buttonsOnLeft:      false

@@ -342,6 +342,62 @@ Rectangle {
 
                                 Item { width: 1; height: 1}
                                 FactCheckBox {
+                                    id:         trilliumAutoStartCheck
+                                    text:       qsTr("Auto-start Trillium Gimbal Video")
+                                    fact:       _videoSettings.trilliumAutoStart
+                                    visible:    fact.visible
+                                }
+
+                                QGCLabel {
+                                    id:         trilliumGimbalIpLabel
+                                    text:       qsTr("Trillium Gimbal IP")
+                                    visible:    trilliumAutoStartCheck.visible && _videoSettings.trilliumAutoStart.rawValue && _videoSettings.trilliumGimbalIp.visible
+                                }
+                                FactTextField {
+                                    Layout.preferredWidth:  _comboFieldWidth
+                                    fact:                   _videoSettings.trilliumGimbalIp
+                                    placeholderText:        qsTr("Blank = find automatically")
+                                    visible:                trilliumGimbalIpLabel.visible
+                                }
+
+                                QGCLabel {
+                                    id:         trilliumMaxRateLabel
+                                    text:       qsTr("Trillium Joystick Max Rate")
+                                    visible:    trilliumGimbalIpLabel.visible
+                                }
+                                FactTextField {
+                                    Layout.preferredWidth:  _comboFieldWidth
+                                    fact:                   _videoSettings.trilliumMaxRate
+                                    visible:                trilliumMaxRateLabel.visible
+                                }
+
+                                QGCLabel {
+                                    id:         trilliumMaxZoomLabel
+                                    text:       qsTr("Trillium Max Zoom")
+                                    visible:    trilliumGimbalIpLabel.visible
+                                }
+                                FactTextField {
+                                    Layout.preferredWidth:  _comboFieldWidth
+                                    fact:                   _videoSettings.trilliumMaxZoom
+                                    visible:                trilliumMaxZoomLabel.visible
+                                }
+
+                                Item { width: 1; height: 1; visible: trilliumGimbalIpLabel.visible }
+                                FactCheckBox {
+                                    text:       qsTr("Invert Trillium Stick Pan")
+                                    fact:       _videoSettings.trilliumInvertStickPan
+                                    visible:    trilliumGimbalIpLabel.visible
+                                }
+
+                                Item { width: 1; height: 1; visible: trilliumGimbalIpLabel.visible }
+                                FactCheckBox {
+                                    text:       qsTr("Invert Trillium Stick Tilt")
+                                    fact:       _videoSettings.trilliumInvertStickTilt
+                                    visible:    trilliumGimbalIpLabel.visible
+                                }
+
+                                Item { width: 1; height: 1}
+                                FactCheckBox {
                                     text:       qsTr("Auto-Delete Saved Recordings")
                                     fact:       _videoSettings.enableStorageLimit
                                     visible:    _showSaveVideoSettings && fact.visible

@@ -92,10 +92,18 @@ Item {
                     else if(mouseX > (videoMargin + videoWidth - 16) )
                         xPos = (videoMargin + videoWidth - 16)
                     xPos -= videoMargin
+                    var trillium = QGroundControl.videoManager.trilliumGimbal
+                    if (trillium && trillium.present) {
+                        /* Trillium: track box position as a fraction from the picture centre (-0.5 .. 0.5) */
+                        trillium.trackAt(xPos / videoWidth - 0.5, mouseY / videoHeight - 0.5)
+                        return
+                    }
                     var xScaled = (1280.0 * xPos) / videoWidth
                     var yScaled = (720.0 * mouseY) / videoHeight
                     /* Sending the Track On Position command to the TRIP */
-                    _activeVehicle.nextVisionTrackOnPosition(xScaled,yScaled,0);
+                    if (_activeVehicle) {
+                        _activeVehicle.nextVisionTrackOnPosition(xScaled,yScaled,0);
+                    }
                 }
     }
 

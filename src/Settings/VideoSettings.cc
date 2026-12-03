@@ -109,6 +109,12 @@ DECLARE_SETTINGSFACT(VideoSettings, rtspTimeout)
 DECLARE_SETTINGSFACT(VideoSettings, streamEnabled)
 DECLARE_SETTINGSFACT(VideoSettings, disableWhenDisarmed)
 DECLARE_SETTINGSFACT(VideoSettings, lowLatencyMode)
+DECLARE_SETTINGSFACT(VideoSettings, trilliumAutoStart)
+DECLARE_SETTINGSFACT(VideoSettings, trilliumGimbalIp)
+DECLARE_SETTINGSFACT(VideoSettings, trilliumMaxRate)
+DECLARE_SETTINGSFACT(VideoSettings, trilliumMaxZoom)
+DECLARE_SETTINGSFACT(VideoSettings, trilliumInvertStickPan)
+DECLARE_SETTINGSFACT(VideoSettings, trilliumInvertStickTilt)
 
 DECLARE_SETTINGSFACT_NO_FUNC(VideoSettings, videoSource)
 {

@@ -64,8 +64,6 @@ Rectangle {
         spacing:                ScreenTools.defaultFontPixelWidth / 2
 
         QGCToolBarButton {
-            anchors.top:        parent.top
-            anchors.bottom:     parent.bottom
             id:                     currentButton
             Layout.preferredHeight: viewButtonRow.height
             icon.source:            "/custom/img/CustomAppIcon.png"
@@ -75,9 +73,9 @@ Rectangle {
 
 
         QGCColoredImage {
-            anchors.top:        parent.top
-            anchors.bottom:     parent.bottom
             id:         flyIcon
+            Layout.fillHeight:      true    // full row height (was anchors.top/bottom, not allowed in a layout)
+            Layout.preferredWidth:  width
             width:      ScreenTools.largeFontPointSize * 4
             height:     ScreenTools.largeFontPointSize * 4
             fillMode:   Image.PreserveAspectFit
@@ -95,9 +93,9 @@ Rectangle {
             height:                 1
         }
         QGCColoredImage {
-            anchors.top:        parent.top
-            anchors.bottom:     parent.bottom
             id:         planIcon
+            Layout.fillHeight:      true    // full row height (was anchors.top/bottom, not allowed in a layout)
+            Layout.preferredWidth:  width
             width:      ScreenTools.largeFontPointSize * 2.5
             height:     ScreenTools.largeFontPointSize * 2.5
             fillMode:   Image.PreserveAspectFit

@@ -13,6 +13,7 @@ target_link_libraries(VideoManager
         Qt5::Multimedia
         Qt5::OpenGL
         VideoReceiver
+        Trillium
 )
 
 target_include_directories(VideoManager INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})

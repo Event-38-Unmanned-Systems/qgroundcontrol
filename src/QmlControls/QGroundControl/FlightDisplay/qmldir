@@ -32,6 +32,9 @@ ProximityRadarValues            1.0 ProximityRadarValues.qml
 ProximityRadarVideoView         1.0 ProximityRadarVideoView.qml
 TerrainProgress                 1.0 TerrainProgress.qml
 TelemetryValuesBar              1.0 TelemetryValuesBar.qml
+TrilliumCameraRail              1.0 TrilliumCameraRail.qml
+TrilliumRailButton              1.0 TrilliumRailButton.qml
+TrilliumStyle                   1.0 TrilliumStyle.qml
 VehicleWarnings                 1.0 VehicleWarnings.qml
 ObstacleDistanceOverlay         1.0 ObstacleDistanceOverlay.qml
 ObstacleDistanceOverlayMap      1.0 ObstacleDistanceOverlayMap.qml

@@ -587,7 +587,11 @@ Item {
             _activeVehicle.guidedModeROI(actionData)
             break
         case actionGimbalROI:
-            _activeVehicle.nextVisionGimbalROI(actionData)
+            if (QGroundControl.videoManager.trilliumGimbal && QGroundControl.videoManager.trilliumGimbal.present) {
+                QGroundControl.videoManager.trilliumGimbal.pointAtCoordinate(actionData)   // Trillium Geopoint
+            } else {
+                _activeVehicle.nextVisionGimbalROI(actionData)
+            }
             break
         case actionChangeFlightMode:
             _activeVehicle.flightMode = actionData

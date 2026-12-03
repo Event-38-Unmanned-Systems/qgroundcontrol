@@ -205,7 +205,7 @@ Rectangle {
         anchors.top:                settingsCog.bottom
 
         RowLayout{
-            Layout.alignment:   horizontalCenter
+            Layout.alignment:   Qt.AlignHCenter
             spacing: 2
             visible: _nvCameraAvailable
             id: layoutas

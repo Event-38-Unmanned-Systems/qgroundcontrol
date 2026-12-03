@@ -95,6 +95,9 @@
 		<file alias="QGroundControl/FlightDisplay/ProximityRadarValues.qml">../src/FlightDisplay/ProximityRadarValues.qml</file>
 		<file alias="QGroundControl/FlightDisplay/ProximityRadarVideoView.qml">../src/FlightDisplay/ProximityRadarVideoView.qml</file>
 		<file alias="QGroundControl/FlightDisplay/TelemetryValuesBar.qml">../src/FlightDisplay/TelemetryValuesBar.qml</file>
+		<file alias="QGroundControl/FlightDisplay/TrilliumCameraRail.qml">../src/FlightDisplay/TrilliumCameraRail.qml</file>
+		<file alias="QGroundControl/FlightDisplay/TrilliumRailButton.qml">../src/FlightDisplay/TrilliumRailButton.qml</file>
+		<file alias="QGroundControl/FlightDisplay/TrilliumStyle.qml">../src/FlightDisplay/TrilliumStyle.qml</file>
 		<file alias="QGroundControl/FlightDisplay/TerrainProgress.qml">../src/FlightDisplay/TerrainProgress.qml</file>
 		<file alias="QGroundControl/FlightDisplay/VehicleWarnings.qml">../src/FlightDisplay/VehicleWarnings.qml</file>
 		<file alias="VirtualJoystick.qml">../src/FlightDisplay/VirtualJoystick.qml</file>

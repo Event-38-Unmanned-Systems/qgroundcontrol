@@ -36,6 +36,12 @@ public:
     DEFINE_SETTINGFACT(disableWhenDisarmed)
     DEFINE_SETTINGFACT(lowLatencyMode)
     DEFINE_SETTINGFACT(forceVideoDecoder)
+    DEFINE_SETTINGFACT(trilliumAutoStart)
+    DEFINE_SETTINGFACT(trilliumGimbalIp)
+    DEFINE_SETTINGFACT(trilliumMaxRate)
+    DEFINE_SETTINGFACT(trilliumMaxZoom)
+    DEFINE_SETTINGFACT(trilliumInvertStickPan)
+    DEFINE_SETTINGFACT(trilliumInvertStickTilt)
 
     enum VideoDecoderOptions {
         ForceVideoDecoderDefault = 0,
