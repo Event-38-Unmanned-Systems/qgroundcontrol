@@ -4640,7 +4640,7 @@ void Vehicle::sendJoystickDataThreadSafe(float roll, float pitch, float yaw, flo
                     mavlink_msg_rc_channels_override_pack_chan(_mavlink->getSystemId(),
                                                                    _mavlink->getComponentId(),
                                                                    sharedLink->mavlinkChannel(),
-                                                                   &message,static_cast<uint8_t>(_id),_mavlink->getComponentId(),65535,65535,65535,65535,65535,65535,newgimbalRoll,newgimbalPitch,65535,65535,65535,65535,65535,65535,65535,65535,65535,65535);
+                                                                   &message,static_cast<uint8_t>(_id),static_cast<uint8_t>(defaultComponentId()),65535,65535,65535,65535,65535,65535,newgimbalRoll,newgimbalPitch,65535,65535,65535,65535,65535,65535,65535,65535,65535,65535);
 
                         sendMessageOnLinkThreadSafe(sharedLink.get(), message);
 
