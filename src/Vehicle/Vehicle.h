@@ -637,6 +637,10 @@ public:
     double          defaultHoverSpeed           () const { return _defaultHoverSpeed; }
     double          batteryCells                () const { return _batteryCells; }
     double          batteryMAH                  () const { return _batteryMAH; }
+    // Set per aircraft once parameters are ready (CustomAutoPilotPlugin). Signal the change so the toolbar battery
+    // estimate is redone with the right pack instead of the E400 defaults.
+    void            setBatteryCells             (double cells) { if (cells != _batteryCells) { _batteryCells = cells; emit batterycellsChanged(static_cast<float>(cells)); } }
+    void            setBatteryMAH               (double mah)   { if (mah != _batteryMAH) { _batteryMAH = mah; emit batterymahChanged(static_cast<float>(mah)); } }
 
 
     QString         firmwareTypeString          () const;

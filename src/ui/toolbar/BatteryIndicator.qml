@@ -24,10 +24,7 @@ Item {
     anchors.top:    parent.top
     anchors.bottom: parent.bottom
     width:          batteryIndicatorRow.width
-    property var mahRemaining: -5
     property bool showIndicator: true
-    property int cell: 0
-    property int maxMah: 0
     property bool reCalc: false
 
     property var _activeVehicle: QGroundControl.multiVehicleManager.activeVehicle
@@ -63,6 +60,58 @@ Item {
         Row {
             anchors.top:    parent.top
             anchors.bottom: parent.bottom
+
+            // Charge estimate for this battery, taken once from the voltage with this aircraft's pack (E400: 8 cells
+            // 16 Ah, E455: 12 cells 30 Ah, set by CustomAutoPilotPlugin when parameters are ready). It used to be taken on
+            // the first voltage, usually before parameters had loaded, so with the E400 defaults, and the correction
+            // after that didn't always happen. -5 = no estimate yet.
+            property real mahRemaining: -5
+            // The autopilot's mAh consumed (counted from its boot) at the moment of the estimate. Only what is used after
+            // the estimate is subtracted: the voltage already reflects what was used before it, so subtracting all of
+            // mAh consumed counted that charge twice whenever QGC connected after the aircraft had been drawing current.
+            property real mahConsumedAtEstimate: 0
+            property real _lastMahConsumed:      NaN    // to spot the autopilot rebooting (mAh consumed goes back down)
+            property real _cells:       _activeVehicle ? _activeVehicle.batteryCells : 0
+            property real _capacity:    _activeVehicle ? _activeVehicle.batteryMAH : 0
+            property bool _paramsReady: _activeVehicle ? _activeVehicle.parameterManager.parametersReady : false
+
+            on_CellsChanged:        { mahRemaining = -5; _estimate() }
+            on_CapacityChanged:     { mahRemaining = -5; _estimate() }
+            on_ParamsReadyChanged:  _estimate()
+            Component.onCompleted:  _estimate()
+
+            Connections {
+                target: battery ? battery.voltage : null
+                function onRawValueChanged() { _estimate() }
+            }
+
+            Connections {
+                target: battery ? battery.mahConsumed : null
+                function onRawValueChanged() {
+                    // mAh consumed went back down: the autopilot rebooted (e.g. battery swap), so estimate again
+                    var consumed = battery.mahConsumed.rawValue
+                    if (mahRemaining !== -5 && !isNaN(consumed) && !isNaN(_lastMahConsumed) && consumed < _lastMahConsumed - 1) {
+                        mahRemaining = -5
+                    }
+                    if (!isNaN(consumed)) {
+                        _lastMahConsumed = consumed
+                    }
+                    _estimate()
+                }
+            }
+
+            function _estimate() {
+                if (mahRemaining !== -5 || !_paramsReady || _cells <= 0 || _capacity <= 0 || !battery) {
+                    return
+                }
+                var volts = battery.voltage.rawValue
+                var consumed = battery.mahConsumed.rawValue
+                if (isNaN(volts) || volts <= 0 || isNaN(consumed)) {
+                    return
+                }
+                getMahRemaining(_cells, _capacity)
+                mahConsumedAtEstimate = consumed
+            }
 
             function getBatteryColor() {
                 switch (battery.chargeState.rawValue) {
@@ -125,31 +174,14 @@ Item {
             }
 
             function getBatteryPercentageText() {
-
-                if (!isNaN(battery.voltage.rawValue) && (mahRemaining === -5)){
-                     cell = _activeVehicle.batteryCells
-                     maxMah = _activeVehicle.batteryMAH
-                    getMahRemaining(cell,maxMah)
-                }
-                else if (cell !== _activeVehicle.batteryCells && mahRemaining !== -5){
-                    cell = _activeVehicle.batteryCells
-                    maxMah = _activeVehicle.batteryMAH
-                    getMahRemaining(cell,maxMah)
-                }
-                else if (maxMah !==_activeVehicle.batteryMAH && mahRemaining !== -5){
-                    cell = _activeVehicle.batteryCells
-                    maxMah = _activeVehicle.batteryMAH
-                   getMahRemaining(cell,maxMah)
-                }
                 //handle mod 0 case? Some weird error in here that sometimes
                 //happens when connecting to plane. Makes HUD set to NAN
                 if (!isNaN(battery.mahConsumed.rawValue) && mahRemaining !== -5){
-                       var percent = ((mahRemaining - battery.mahConsumed.rawValue)  / _activeVehicle.batteryMAH) * 100
-                       if (percent !== 0){
-                       percent = percent - (percent % 1)
-                       return percent.toString() + battery.percentRemaining.units
-                       }
-                       else {return ""}
+                    var percent = ((mahRemaining - (battery.mahConsumed.rawValue - mahConsumedAtEstimate))  / _capacity) * 100
+                    // Keep within 0-100% (it went negative once the estimate was used up) and show 0% rather than
+                    // nothing for an empty pack. Whole percent, rounded down as before.
+                    percent = Math.floor(Math.min(100, Math.max(0, percent)))
+                    return percent.toString() + battery.percentRemaining.units
                 }
                 else {return ""}
             }

@@ -181,8 +181,8 @@ void CustomAutoPilotPlugin::_checkForBadCubeBlack(void)
         if ( sysid == 10) {
             appSettings->offlineEditingVehicleName()->setRawValue(1); //map name to aircraft on connect
             appSettings->offlineEditingVehicleName()->setRawValue(10); //map name to aircraft on connect
-            _vehicle->_batteryCells = 8;
-            _vehicle->_batteryMAH = 16000;
+            _vehicle->setBatteryCells(8);
+            _vehicle->setBatteryMAH(16000);
             _vehicle->setDefaultRadius(70,500);
             qDebug() << "E400";
         }
@@ -190,14 +190,14 @@ void CustomAutoPilotPlugin::_checkForBadCubeBlack(void)
         if (sysid == 15) {
             appSettings->offlineEditingVehicleName()->setRawValue(1); //map name to aircraft on connect
             appSettings->offlineEditingVehicleName()->setRawValue(15); //map name to aircraft on connect
-            _vehicle->_batteryCells = 12;
-            _vehicle->_batteryMAH = 30000;
+            _vehicle->setBatteryCells(12);
+            _vehicle->setBatteryMAH(30000);
             _vehicle->setDefaultRadius(120,500);
             qDebug() << "E455";
         }
         //check if battery capacity available
         if (paramMgr->parameterExists(-1, batMAH)){
-           _vehicle->_batteryMAH  = paramMgr->getParameter(-1, batMAH)->rawValue().toInt();
+           _vehicle->setBatteryMAH(paramMgr->getParameter(-1, batMAH)->rawValue().toInt());
         }
         //check if airspeed trim available
         if (paramMgr->parameterExists(-1, trimARSPD)){
