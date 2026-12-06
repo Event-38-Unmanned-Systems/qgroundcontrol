@@ -17,6 +17,7 @@ import QGroundControl               1.0
 import QGroundControl.Airspace      1.0
 import QGroundControl.Controllers   1.0
 import QGroundControl.Controls      1.0
+import QGroundControl.FactSystem    1.0
 import QGroundControl.FlightDisplay 1.0
 import QGroundControl.FlightMap     1.0
 import QGroundControl.Palette       1.0
@@ -537,6 +538,35 @@ FlightMap {
         }
     }
 
+    // WP_LOITER_RAD of the active vehicle (negative = counter-clockwise), so the Change Radius editor starts from what
+    // the aircraft is actually flying. FactPanelController binds to the active vehicle when created, so the Loader
+    // recreates it per vehicle once its parameters are ready.
+    property var _loiterRadFact: null
+
+    Loader {
+        active: false
+
+        property var  _vehicle:     _activeVehicle
+        property bool _paramsReady: _vehicle ? _vehicle.parameterManager.parametersReady : false
+
+        function _reload() {
+            _root._loiterRadFact = null
+            active = false
+            active = _vehicle && _paramsReady
+        }
+        on_VehicleChanged:      _reload()
+        on_ParamsReadyChanged:  _reload()
+        Component.onCompleted:  _reload()
+
+        sourceComponent: Item {
+            FactPanelController { id: loiterRadController }
+            Component.onCompleted: {
+                _root._loiterRadFact = loiterRadController.parameterExists(-1, "WP_LOITER_RAD") ?
+                            loiterRadController.getParameterFact(-1, "WP_LOITER_RAD", false) : null
+            }
+        }
+    }
+
     // Orbit editing visuals
     QGCMapCircleVisuals {
         id:             orbitMapCircle
@@ -544,6 +574,8 @@ FlightMap {
         mapCircle:      _mapCircle
         visible:        false
         centerDragHandleVisible: false
+        rotationIndicatorScale:  2.5    // big enough to tap on a tablet
+        showRadiusLabel:         true
         property alias center:              _mapCircle.center
         property alias clockwiseRotation:   _mapCircle.clockwiseRotation
         readonly property real defaultRadius: 100
@@ -558,14 +590,27 @@ FlightMap {
             }
         }
 
+        // Start from the aircraft's current loiter radius and direction (WP_LOITER_RAD, negative = CCW), or the
+        // default if it isn't available
+        function _loadCurrentRadius() {
+            var loiterRad = _loiterRadFact ? _loiterRadFact.rawValue : 0
+            if (isNaN(loiterRad) || loiterRad === 0) {
+                _mapCircle.radius.rawValue = defaultRadius
+                _mapCircle.clockwiseRotation = true
+            } else {
+                _mapCircle.radius.rawValue = Math.abs(loiterRad)
+                _mapCircle.clockwiseRotation = loiterRad > 0
+            }
+        }
+
         function show(coord) {
-            _mapCircle.radius.rawValue = defaultRadius
+            _loadCurrentRadius()
             orbitMapCircle.center = activeGoToLocation.coordinate
             orbitMapCircle.visible = true
         }
 
         function showCurrent(){
-            _mapCircle.radius.rawValue = defaultRadius
+            _loadCurrentRadius()
             orbitMapCircle.center = activeGoToLocation.coordinate
             orbitMapCircle.visible = true
         }

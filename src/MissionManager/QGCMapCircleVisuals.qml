@@ -33,6 +33,8 @@ Item {
     property int    borderWidth:              3
     property color  borderColor:              QGroundControl.globalPalette.mapMissionTrajectory
     property bool   centerDragHandleVisible:  true
+    property real   rotationIndicatorScale:   1       ///< size of the rotation arrows (larger = easier to tap)
+    property bool   showRadiusLabel:          false   ///< show a chip with the radius and CW/CCW above the radius drag handle
     property real   _radius:                  mapCircle ? mapCircle.radius.rawValue : 0
 
     property var    _circleComponent
@@ -128,8 +130,8 @@ Item {
             }
 
             sourceItem: Shape {
-                width:            ScreenTools.defaultFontPixelHeight /1.5
-                height:           ScreenTools.defaultFontPixelHeight/1.5
+                width:            (ScreenTools.defaultFontPixelHeight / 1.5) * rotationIndicatorScale
+                height:           (ScreenTools.defaultFontPixelHeight / 1.5) * rotationIndicatorScale
                 anchors.centerIn: parent
 
                 transform: Rotation {
@@ -192,6 +194,34 @@ Item {
     }
 
     Component {
+        id: radiusChipComponent
+
+        // Radius and direction in a small chip centred just above the radius drag handle
+        MapQuickItem {
+            anchorPoint.x:  radiusChip.width / 2
+            anchorPoint.y:  radiusChip.height + ScreenTools.defaultFontPixelHeight * 0.75
+            z:              QGroundControl.zOrderMapItems + 2
+
+            sourceItem: Rectangle {
+                id:     radiusChip
+                width:  radiusChipText.width + ScreenTools.defaultFontPixelWidth * 2
+                height: radiusChipText.height + ScreenTools.defaultFontPixelHeight * 0.3
+                radius: height / 2
+                color:  Qt.rgba(0, 0, 0, 0.65)
+
+                QGCLabel {
+                    id:                 radiusChipText
+                    anchors.centerIn:   parent
+                    color:              "white"
+                    text:               QGroundControl.unitsConversion.metersToAppSettingsHorizontalDistanceUnits(_radius).toFixed(0) + " " +
+                                        QGroundControl.unitsConversion.appSettingsHorizontalDistanceUnitsString + " · " +
+                                        (mapCircle.clockwiseRotation ? qsTr("CW") : qsTr("CCW"))
+                }
+            }
+        }
+    }
+
+    Component {
         id: centerDragAreaComponent
 
         MissionItemIndicatorDrag {
@@ -221,6 +251,7 @@ Item {
             property var centerDragArea
             property var radiusDragHandle
             property var radiusDragArea
+            property var radiusChip
             property var radiusDragCoord:       QtPositioning.coordinate()
             property var circleCenterCoord:     mapCircle.center
             property real circleRadius:         _radius
@@ -238,6 +269,11 @@ Item {
                 radiusDragHandle.coordinate = Qt.binding(function() { return radiusDragCoord })
                 mapControl.addMapItem(radiusDragHandle)
                 radiusDragArea = radiusDragAreaComponent.createObject(mapControl, { "itemIndicator": radiusDragHandle, "itemCoordinate": radiusDragCoord } )
+                if (_root.showRadiusLabel) {
+                    radiusChip = radiusChipComponent.createObject(mapControl)
+                    radiusChip.coordinate = Qt.binding(function() { return radiusDragCoord })
+                    mapControl.addMapItem(radiusChip)
+                }
                 centerDragHandle = dragHandleComponent.createObject(mapControl, { "visible": _root.centerDragHandleVisible })
                 centerDragHandle.coordinate = Qt.binding(function() { return circleCenterCoord })
                 mapControl.addMapItem(centerDragHandle)
@@ -249,6 +285,9 @@ Item {
                 centerDragArea.destroy()
                 radiusDragHandle.destroy()
                 radiusDragArea.destroy()
+                if (radiusChip) {
+                    radiusChip.destroy()
+                }
             }
         }
     }
