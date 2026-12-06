@@ -33,6 +33,12 @@ Rectangle {
     property bool   _communicationLost: _activeVehicle ? _activeVehicle.vehicleLinkManager.communicationLost : false
     property color  _mainStatusBGColor: qgcPal.brandingPurple
 
+    // Fly / Plan view tabs
+    property real   _viewTabWidth:              ScreenTools.defaultFontPixelWidth * 9
+    property real   _viewTabIconSize:           viewButtonRow.height * 0.45
+    property real   _viewTabUnderlineHeight:    Math.max(3, ScreenTools.defaultFontPixelHeight * 0.18)
+    property color  _viewTabDimColor:           Qt.rgba(qgcPal.text.r, qgcPal.text.g, qgcPal.text.b, 0.55)
+
     QGCPalette { id: qgcPal }
 
     /// Bottom single pixel divider
@@ -72,40 +78,109 @@ Rectangle {
         }
 
 
-        QGCColoredImage {
-            id:         flyIcon
-            Layout.fillHeight:      true    // full row height (was anchors.top/bottom, not allowed in a layout)
-            Layout.preferredWidth:  width
-            width:      ScreenTools.largeFontPointSize * 4
-            height:     ScreenTools.largeFontPointSize * 4
-            fillMode:   Image.PreserveAspectFit
-            mipmap:     true
-            color:      qgcPal.text
-            source:     "/qmlimages/PaperPlane.svg"
-            visible:    true
+        // Fly / Plan view tabs: icon with its label underneath, the current view underlined in the text colour
+        // and the other dimmed, so they read as buttons and show which screen you're on.
+        Item {
+            id:                     flyTab
+            Layout.fillHeight:      true
+            Layout.preferredWidth:  _viewTabWidth
+
+            property bool _current: currentToolbar === flyViewToolbar
+            property color _color:  _current || flyTabMouse.pressed ? qgcPal.text : _viewTabDimColor
+
+            Column {
+                anchors.centerIn:   parent
+                anchors.verticalCenterOffset: -_viewTabUnderlineHeight / 2
+                spacing:            ScreenTools.defaultFontPixelHeight * 0.1
+
+                QGCColoredImage {
+                    id:                         flyIcon
+                    anchors.horizontalCenter:   parent.horizontalCenter
+                    width:                      _viewTabIconSize
+                    height:                     width
+                    sourceSize.height:          height
+                    fillMode:                   Image.PreserveAspectFit
+                    mipmap:                     true
+                    color:                      flyTab._color
+                    source:                     "/qmlimages/PaperPlane.svg"
+                }
+                QGCLabel {
+                    anchors.horizontalCenter:   parent.horizontalCenter
+                    text:                       qsTr("Fly")
+                    font.pointSize:             ScreenTools.smallFontPointSize
+                    color:                      flyTab._color
+                }
+            }
+
+            Rectangle {
+                anchors.left:   parent.left
+                anchors.right:  parent.right
+                anchors.bottom: parent.bottom
+                height:         _viewTabUnderlineHeight
+                color:          qgcPal.text
+                visible:        flyTab._current
+            }
+
             QGCMouseArea {
+                id:             flyTabMouse
                 anchors.fill:   parent
-                onClicked:      mainWindow.showFlyView();
+                onClicked:      mainWindow.showFlyView()
             }
         }
+
         Item {
-            Layout.preferredWidth:  ScreenTools.defaultFontPixelWidth * ScreenTools.largeFontPointRatio * 1.5
-            height:                 1
-        }
-        QGCColoredImage {
-            id:         planIcon
-            Layout.fillHeight:      true    // full row height (was anchors.top/bottom, not allowed in a layout)
-            Layout.preferredWidth:  width
-            width:      ScreenTools.largeFontPointSize * 2.5
-            height:     ScreenTools.largeFontPointSize * 2.5
-            fillMode:   Image.PreserveAspectFit
-            mipmap:     true
-            color:      qgcPal.text
-            source:     "/qmlimages/Plan.svg"
-            visible:    true
+            id:                     planTab
+            Layout.fillHeight:      true
+            Layout.preferredWidth:  _viewTabWidth
+
+            property bool _current: currentToolbar === planViewToolbar
+            property color _color:  _current || planTabMouse.pressed ? qgcPal.text : _viewTabDimColor
+
+            Column {
+                anchors.centerIn:   parent
+                anchors.verticalCenterOffset: -_viewTabUnderlineHeight / 2
+                spacing:            ScreenTools.defaultFontPixelHeight * 0.1
+
+                // The Plan icon fills more of its frame than the Fly icon, so it's drawn a little smaller and padded
+                // to the same height to keep the labels level
+                Item {
+                    anchors.horizontalCenter:   parent.horizontalCenter
+                    width:                      _viewTabIconSize
+                    height:                     _viewTabIconSize
+
+                    QGCColoredImage {
+                        id:                 planIcon
+                        anchors.centerIn:   parent
+                        width:              _viewTabIconSize * 0.8
+                        height:             width
+                        sourceSize.height:  height
+                        fillMode:           Image.PreserveAspectFit
+                        mipmap:             true
+                        color:              planTab._color
+                        source:             "/qmlimages/Plan.svg"
+                    }
+                }
+                QGCLabel {
+                    anchors.horizontalCenter:   parent.horizontalCenter
+                    text:                       qsTr("Plan")
+                    font.pointSize:             ScreenTools.smallFontPointSize
+                    color:                      planTab._color
+                }
+            }
+
+            Rectangle {
+                anchors.left:   parent.left
+                anchors.right:  parent.right
+                anchors.bottom: parent.bottom
+                height:         _viewTabUnderlineHeight
+                color:          qgcPal.text
+                visible:        planTab._current
+            }
+
             QGCMouseArea {
+                id:             planTabMouse
                 anchors.fill:   parent
-                onClicked:      mainWindow.showPlanView();
+                onClicked:      mainWindow.showPlanView()
             }
         }
 
