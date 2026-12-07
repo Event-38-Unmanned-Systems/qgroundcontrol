@@ -133,7 +133,7 @@
     "shortDesc": "Auto-start Trillium gimbal video",
     "longDesc":  "Connect to a Trillium (Orion) gimbal at startup and command it to stream video to this computer, so video works without SkyLink.",
     "type":             "bool",
-    "default":     true
+    "default":     false
 },
 {
     "name":             "trilliumGimbalIp",

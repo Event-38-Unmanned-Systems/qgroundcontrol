@@ -1245,26 +1245,30 @@ FlightPathSegment* MissionController::_addFlightPathSegment(FlightPathSegmentHas
 {
     FlightPathSegment* segment = nullptr;
 
-    if (prevItemPairHashTable.contains(pair) && !(mavlinkTerrainFrame)) {
-        // Pair already exists and connected, just re-use
-         // Compare the name against each type (the old `name == "A" || "B" || "C"` was always true, so every
-         // segment was rebuilt on every recalc instead of being re-used).
-         const QString name = pair.second->commandName();
-         if (name == "Landing Pattern" || name == "Survey" || name == "Corridor Scan"){
-             prevItemPairHashTable.remove(pair);
-             segment = _createFlightPathSegmentWorker(pair, mavlinkTerrainFrame);
-             _flightPathSegmentHashTable[pair] = segment;
-         }
-         else{
-        _flightPathSegmentHashTable[pair] = segment = prevItemPairHashTable.take(pair);
-         }
+    // The type a new segment for this pair would get (same rules as _createFlightPathSegmentWorker)
+    FlightPathSegment::SegmentType segmentType = mavlinkTerrainFrame ? FlightPathSegment::SegmentTypeTerrainFrame : FlightPathSegment::SegmentTypeGeneric;
+    if (pair.second->isTakeoffItem()) {
+        segmentType = FlightPathSegment::SegmentTypeTakeoff;
+    } else if (pair.second->isLandCommand()) {
+        segmentType = FlightPathSegment::SegmentTypeLand;
     }
-    else if (prevItemPairHashTable.contains(pair) && (mavlinkTerrainFrame)) {
-        // Pair already exists and connected, just re-use
-        prevItemPairHashTable.remove(pair);
-        segment = _createFlightPathSegmentWorker(pair, mavlinkTerrainFrame);
-        _flightPathSegmentHashTable[pair] = segment;
+
+    FlightPathSegment* prevSegment = prevItemPairHashTable.value(pair, nullptr);
+    if (prevSegment && prevSegment->segmentType() == segmentType) {
+        // Re-use the existing segment, so the line on the map stays the same object while an item is dragged.
+        // Landing Pattern, Survey, Corridor Scan and terrain frame segments used to be rebuilt on every recalc so
+        // their end points and altitudes were always current. Refresh those here instead; the setters only emit
+        // (and only re-query terrain) when a value actually changed.
+        _flightPathSegmentHashTable[pair] = segment = prevItemPairHashTable.take(pair);
+
+        bool takeoffStraightUp = pair.second->isTakeoffItem() && !_controllerVehicle->fixedWing();
+        segment->setCoordinate1(pair.first->exitCoordinate());
+        segment->setCoordinate2(pair.second->coordinate());
+        segment->setCoord2AMSLAlt(pair.second->amslEntryAlt());
+        segment->setCoord1AMSLAlt(takeoffStraightUp ? pair.second->amslEntryAlt() : pair.first->amslExitAlt());
     } else {
+        // New pair, or the segment type changed (e.g. the item switched to terrain frame). Any old segment for the
+        // pair stays in prevItemPairHashTable and is deleted at the end of _recalcFlightPathSegments.
         segment = _createFlightPathSegmentWorker(pair, mavlinkTerrainFrame);
         _flightPathSegmentHashTable[pair] = segment;
     }
@@ -1507,6 +1511,16 @@ void MissionController::_recalcFlightPathSegments(void)
     _simpleFlightPathSegments.endReset();
     _directionArrows.endReset();
     _incompleteComplexItemLines.endReset();
+
+    // The split segment (line with the + button) may be one of the rebuilt segments about to be deleted. Point it at
+    // the new segment for the same pair, or clear it if that pair no longer has a line.
+    if (_splitSegment) {
+        const VisualItemPair splitPair = oldSegmentTable.key(_splitSegment);
+        if (splitPair.first) {
+            _splitSegment = _flightPathSegmentHashTable.value(splitPair, nullptr);
+            signalSplitSegmentChanged = true;
+        }
+    }
 
     // Anything left in the old table is an obsolete line object that can go
     qDeleteAll(oldSegmentTable);
