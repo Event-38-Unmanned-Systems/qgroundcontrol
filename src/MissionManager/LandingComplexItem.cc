@@ -231,6 +231,11 @@ void LandingComplexItem::_recalcFromHeadingAndDistanceChange(void)
         double landToTangentDistance = landingDistance()->rawValue().toDouble();
         double heading = landingHeading()->rawValue().toDouble();
 
+        // Without the loiter the approach point is a waypoint, treated as a 1 m loiter like the other recalcs
+        if (!useLoiterToAlt()->rawValue().toBool()) {
+            radius = 1;
+        }
+
         // Heading is from loiter to land, hence +180
         _loiterTangentCoordinate = _landingCoordinate.atDistanceAndAzimuth(landToTangentDistance, heading + 180);
 
@@ -268,6 +273,11 @@ void LandingComplexItem::_recalcFromRadiusChange(void)
         double radius  = loiterRadius()->rawValue().toDouble();
         double landToTangentDistance = landingDistance()->rawValue().toDouble();
         double heading = landingHeading()->rawValue().toDouble();
+
+        // Without the loiter the approach point is a waypoint, treated as a 1 m loiter like the other recalcs
+        if (!useLoiterToAlt()->rawValue().toBool()) {
+            radius = 1;
+        }
 
         double landToLoiterDistance = _landingCoordinate.distanceTo(_finalApproachCoordinate);
         if (landToLoiterDistance < radius) {
