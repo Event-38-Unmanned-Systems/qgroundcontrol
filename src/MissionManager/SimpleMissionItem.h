@@ -164,6 +164,7 @@ private slots:
     void _setDefaultsForCommand                 (void);
     void _possibleVehicleYawChanged             (void);
     void _signalIfVTOLTransitionCommand         (void);
+    void _clampLoiterTurns                      (void);
     void _possibleRadiusChanged                 (void);
 
 private:

@@ -574,7 +574,6 @@ FlightMap {
         mapCircle:      _mapCircle
         visible:        false
         centerDragHandleVisible: false
-        rotationIndicatorScale:  2.5    // big enough to tap on a tablet
         showRadiusLabel:         true
         property alias center:              _mapCircle.center
         property alias clockwiseRotation:   _mapCircle.clockwiseRotation

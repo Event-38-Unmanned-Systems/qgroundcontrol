@@ -10,6 +10,17 @@
             "paramRemove":  "2"
         },
         {
+            "id":           19,
+            "comment":      "MAV_CMD_NAV_LOITER_TIME",
+            "description":  "Circle for the set time. Radius and direction come from WP_LOITER_RAD on the aircraft (negative means counter-clockwise), which may differ from the standard loiter radius shown on the map.",
+            "paramRemove":  "3"
+        },
+        {
+            "id":           18,
+            "comment":      "MAV_CMD_NAV_LOITER_TURNS",
+            "description":  "Fly to the position and circle it for the set number of turns, then continue circling until facing the next waypoint. Radius is limited to 255 m (836 ft) and turns to 255; larger values are reduced to the limit. A negative radius means counter-clockwise."
+        },
+        {
             "id":                       22,
             "comment":                  "MAV_CMD_NAV_TAKEOFF",
             "description":              "Take off from the ground and ascend to specified altitude.",

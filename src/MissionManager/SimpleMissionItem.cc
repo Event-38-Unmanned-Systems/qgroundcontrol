@@ -134,6 +134,7 @@ SimpleMissionItem::SimpleMissionItem(PlanMasterController* masterController, boo
     emit coordinateChanged(coordinate());
 
     setDirty(false);
+    _clampLoiterTurns();
 }
 
 void SimpleMissionItem::_connectSignals(void)
@@ -196,6 +197,11 @@ void SimpleMissionItem::_connectSignals(void)
     connect(&_missionItem._commandFact,         &Fact::valueChanged,                        this, &SimpleMissionItem::isLandCommandChanged);
     connect(&_missionItem._commandFact,         &Fact::valueChanged,                        this, &SimpleMissionItem::isLoiterItemChanged);
     connect(&_missionItem._commandFact,         &Fact::valueChanged,                        this, &SimpleMissionItem::showLoiterRadiusChanged);
+
+    // Keep Loiter (turns) radius and turns within what ArduPilot can store
+    connect(&_missionItem._commandFact,         &Fact::valueChanged,                        this, &SimpleMissionItem::_clampLoiterTurns);
+    connect(&_missionItem._param1Fact,          &Fact::valueChanged,                        this, &SimpleMissionItem::_clampLoiterTurns);
+    connect(&_missionItem._param3Fact,          &Fact::valueChanged,                        this, &SimpleMissionItem::_clampLoiterTurns);
 
     // Whenever these properties change the ui model changes as well
     connect(this,                               &SimpleMissionItem::commandChanged,         this, &SimpleMissionItem::_rebuildFacts);
@@ -308,6 +314,7 @@ bool SimpleMissionItem::load(QTextStream &loadStream)
         _updateOptionalSections();
         _rebuildFacts();
         setDirty(false);
+        _clampLoiterTurns();
     }
 
     return success;
@@ -344,6 +351,7 @@ bool SimpleMissionItem::load(const QJsonObject& json, int sequenceNumber, QStrin
     _updateOptionalSections();
     _rebuildFacts();
     setDirty(false);
+    _clampLoiterTurns();
 
     return true;
 }
@@ -814,6 +822,11 @@ void SimpleMissionItem::_setDefaultsForCommand(void)
     } else if ((uiInfo && uiInfo->isLandCommand()) || command == MAV_CMD_DO_SET_ROI_LOCATION) {
         _altitudeFact.setRawValue(0);
         //_missionItem.setParam7(0);
+    } else if (command == MAV_CMD_NAV_LOITER_TIME && _controllerVehicle->apmFirmware()) {
+        // ArduPilot ignores the Loiter (time) radius and only uses its sign: positive follows WP_LOITER_RAD. The radius
+        // field is hidden, so store the aircraft's standard loiter radius for the map circle (E400 70 m, E455 120 m).
+        bool e455 = qgcApp()->toolbox()->settingsManager()->appSettings()->offlineEditingVehicleName()->rawValue().toInt() == 15;
+        _missionItem._param3Fact.setRawValue(e455 ? 120 : 70);
     }
 
     _missionItem.setAutoContinue(true);
@@ -841,6 +854,28 @@ void SimpleMissionItem::setCommand(int command)
     if (static_cast<MAV_CMD>(command) != _missionItem.command()) {
         _missionItem.setCommand(static_cast<MAV_CMD>(command));
         _updateOptionalSections();
+    }
+}
+
+// ArduPilot (AP_Mission) stores the Loiter (turns) radius and turn count in one byte each, so values above 255 wrap:
+// a 300 m radius flies as 44 m and 256 m falls back to WP_LOITER_RAD. Limit both to 255; the radius keeps its sign
+// (negative = counter-clockwise). Runs on edits, map drags, command changes and after loading.
+void SimpleMissionItem::_clampLoiterTurns(void)
+{
+    if (command() != MAV_CMD_NAV_LOITER_TURNS || !_controllerVehicle->apmFirmware()) {
+        return;
+    }
+
+    const double maxValue = 255.0;
+
+    const double radius = _missionItem._param3Fact.rawValue().toDouble();
+    if (qAbs(radius) > maxValue) {
+        _missionItem._param3Fact.setRawValue(radius < 0 ? -maxValue : maxValue);
+    }
+
+    const double turns = _missionItem._param1Fact.rawValue().toDouble();
+    if (turns > maxValue) {
+        _missionItem._param1Fact.setRawValue(maxValue);
     }
 }
 
