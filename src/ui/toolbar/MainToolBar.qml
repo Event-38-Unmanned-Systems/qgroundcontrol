@@ -101,7 +101,7 @@ Rectangle {
                     sourceSize.height:          height
                     fillMode:                   Image.PreserveAspectFit
                     mipmap:                     true
-                    color:                      flyTab._color
+                    color:                      qgcPal.text
                     source:                     "/qmlimages/PaperPlane.svg"
                 }
                 QGCLabel {
@@ -156,7 +156,7 @@ Rectangle {
                         sourceSize.height:  height
                         fillMode:           Image.PreserveAspectFit
                         mipmap:             true
-                        color:              planTab._color
+                        color:              qgcPal.text
                         source:             "/qmlimages/Plan.svg"
                     }
                 }
@@ -205,17 +205,28 @@ Rectangle {
         anchors.top:            parent.top
         anchors.bottom:         parent.bottom
         anchors.right:          parent.right
-        contentWidth:           indicatorLoader.x + indicatorLoader.width
+        contentWidth:           currentToolbar === flyViewToolbar ?
+                                    flyIndicatorLoader.x + flyIndicatorLoader.width :
+                                    planIndicatorLoader.x + planIndicatorLoader.width
         flickableDirection:     Flickable.HorizontalFlick
 
+        // Fly indicators stay loaded and are only hidden in Plan, so the battery indicator keeps its charge estimate
+        // instead of starting a new one each time you come back to Fly
         Loader {
-            id:                 indicatorLoader
+            id:                 flyIndicatorLoader
             anchors.left:       parent.left
             anchors.top:        parent.top
             anchors.bottom:     parent.bottom
-            source:             currentToolbar === flyViewToolbar ?
-                                    "qrc:/toolbar/MainToolBarIndicators.qml" :
-                                    (currentToolbar == planViewToolbar ? "qrc:/qml/PlanToolBarIndicators.qml" : "")
+            visible:            currentToolbar === flyViewToolbar
+            source:             "qrc:/toolbar/MainToolBarIndicators.qml"
+        }
+
+        Loader {
+            id:                 planIndicatorLoader
+            anchors.left:       parent.left
+            anchors.top:        parent.top
+            anchors.bottom:     parent.bottom
+            source:             currentToolbar === planViewToolbar ? "qrc:/qml/PlanToolBarIndicators.qml" : ""
         }
     }
 
