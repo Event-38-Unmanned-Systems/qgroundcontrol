@@ -46,8 +46,8 @@ QGC_BINARY_NAME     = "E38 Mission Control"
 QGC_ORG_NAME        = "Event38"
 QGC_ORG_DOMAIN      = "event38.com"
 QGC_ANDROID_PACKAGE = "org.custom.qgroundcontrol"
-QGC_APP_DESCRIPTION = "Event38 Ground Control"
-QGC_APP_COPYRIGHT   = "Copyright (C) 2022 Event38 Unmanned Systems Development Team. All rights reserved."
+QGC_APP_DESCRIPTION = "Event38 Mission Control"
+QGC_APP_COPYRIGHT   = "Copyright (C) 2026 Event38 Unmanned Systems Development Team. All rights reserved."
 
 
 
