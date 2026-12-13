@@ -49,7 +49,8 @@ QGCPopupDialog {
                 console.log("open", _root.width, _root.height)
                 _root.open()
             } else {
-                _root.close()
+                // QGCPopupDialog has no close(); hideDialog() is how it closes itself (same as the Close button)
+                _root.hideDialog()
             }
         }
     }

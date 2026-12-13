@@ -216,7 +216,7 @@ Item {
                         anchors.left:   parent.left
                         anchors.right:  parent.right
                         wrapMode:       Text.WordWrap
-                        text:           qsTr("File names must end with .%1 file extension. If missing it will be added.").arg(fileExtension)
+                        text:           qsTr("File names must end with .%1 file extension. If missing it will be added.").arg(_rgExtensions[0])
                     }
 
                     QGCLabel {
@@ -237,7 +237,7 @@ Item {
 
                     Repeater {
                         id:     fileRepeater
-                        model:  controller.getFiles(folder, [ fileExtension ])
+                        model:  controller.getFiles(folder, _rgExtensions)
 
                         FileButton {
                             id:             fileButton
@@ -267,7 +267,7 @@ Item {
                                     text:           qsTr("Delete")
                                     onTriggered: {
                                         controller.deleteFile(hamburgerMenu.fileToDelete)
-                                        fileRepeater.model = controller.getFiles(folder, [ fileExtension ])
+                                        fileRepeater.model = controller.getFiles(folder, _rgExtensions)
                                     }
                                 }
                             }
