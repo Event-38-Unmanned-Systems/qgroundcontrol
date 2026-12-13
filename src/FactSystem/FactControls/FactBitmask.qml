@@ -28,8 +28,9 @@ Flow {
         model:  fact ? fact.bitmaskStrings : []
 
         QGCCheckBox {
-            id:         checkbox
-            text:       modelData
+            id:             checkbox
+            text:           modelData
+            switchStyle:    false   // Bitmask: several options can be picked
             checked:    fact.value & fact.bitmaskValues[index]
 
             onClicked: {

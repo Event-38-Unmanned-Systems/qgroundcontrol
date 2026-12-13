@@ -36,6 +36,8 @@ Rectangle {
     property bool _showAPMStreamRates:  QGroundControl.apmFirmwareSupported && QGroundControl.settingsManager.apmMavlinkStreamRateSettings.visible
     property Fact _disableDataPersistenceFact: QGroundControl.settingsManager.appSettings.disableAllPersistence
     property bool _disableDataPersistence:     _disableDataPersistenceFact ? _disableDataPersistenceFact.rawValue : false
+    property real _sectionWidth:        Math.min(__mavlinkRoot.width - (ScreenTools.defaultFontPixelWidth * 2), ScreenTools.defaultFontPixelWidth * 90)
+    property real _panelMargins:        ScreenTools.defaultFontPixelWidth
 
     QGCPalette { id: qgcPal }
 
@@ -98,273 +100,226 @@ Rectangle {
             anchors.margins:    ScreenTools.defaultFontPixelWidth
             //-----------------------------------------------------------------
             //-- Ground Station
-            Item {
-                width:              __mavlinkRoot.width * 0.8
-                height:             gcsLabel.height
-                anchors.margins:    ScreenTools.defaultFontPixelWidth
-                anchors.horizontalCenter: parent.horizontalCenter
+            Column {
+                width:                      _sectionWidth
+                spacing:                    ScreenTools.defaultFontPixelHeight * 0.25
+                anchors.horizontalCenter:   parent.horizontalCenter
                 QGCLabel {
-                    id:             gcsLabel
-                    text:           qsTr("Ground Station")
-                    font.family:    ScreenTools.demiboldFontFamily
+                    id:         gcsLabel
+                    text:       qsTr("Ground Station")
+                    font.bold:  true
                 }
+                Rectangle { width: parent.width; height: 1; color: qgcPal.text }
             }
             Rectangle {
-                height:         gcsColumn.height + (ScreenTools.defaultFontPixelHeight * 2)
-                width:          __mavlinkRoot.width * 0.8
-                color:          qgcPal.windowShade
-                anchors.margins: ScreenTools.defaultFontPixelWidth
-                anchors.horizontalCenter: parent.horizontalCenter
-                Column {
-                    id:         gcsColumn
-                    spacing:    _columnSpacing
-                    anchors.centerIn: parent
-                    Row {
-                        spacing:    ScreenTools.defaultFontPixelWidth
-                        QGCLabel {
-                            width:              _labelWidth
-                            anchors.baseline:   sysidField.baseline
-                            text:               qsTr("MAVLink System ID:")
-                        }
+                height:                     gcsColumn.height + (_panelMargins * 2)
+                width:                      _sectionWidth
+                color:                      qgcPal.windowShade
+                radius:                     ScreenTools.defaultFontPixelWidth / 2
+                anchors.horizontalCenter:   parent.horizontalCenter
+
+                ColumnLayout {
+                    id:                 gcsColumn
+                    anchors.margins:    _panelMargins
+                    anchors.top:        parent.top
+                    anchors.left:       parent.left
+                    anchors.right:      parent.right
+                    spacing:            0
+
+                    SettingsRow {
+                        label:          qsTr("MAVLink System ID")
+                        showDivider:    false
+
                         QGCTextField {
-                            id:     sysidField
-                            text:   QGroundControl.mavlinkSystemID.toString()
-                            width:  _valueWidth
-                            inputMethodHints:       Qt.ImhFormattedNumbersOnly
-                            anchors.verticalCenter: parent.verticalCenter
+                            id:                 sysidField
+                            Layout.fillWidth:   true
+                            text:               QGroundControl.mavlinkSystemID.toString()
+                            inputMethodHints:   Qt.ImhFormattedNumbersOnly
                             onEditingFinished: {
                                 saveItems();
                             }
                         }
                     }
 
-                    QGCCheckBox {
-                        text:       qsTr("Emit heartbeat")
-                        checked:    QGroundControl.multiVehicleManager.gcsHeartBeatEnabled
-                        onClicked: {
-                            QGroundControl.multiVehicleManager.gcsHeartBeatEnabled = checked
-                        }
-                    }
-                    QGCCheckBox {
-                        text:       qsTr("Enable Remote ID")
-                        checked:    QGroundControl.multiVehicleManager.RIDEnabled
-                        onClicked: {
-                            QGroundControl.multiVehicleManager.RIDEnabled = checked
+                    SettingsRow {
+                        label:      qsTr("Emit heartbeat")
+                        toggle:     heartbeatCheck
+
+                        QGCCheckBox {
+                            id:         heartbeatCheck
+                            checked:    QGroundControl.multiVehicleManager.gcsHeartBeatEnabled
+                            onClicked: {
+                                QGroundControl.multiVehicleManager.gcsHeartBeatEnabled = checked
+                            }
                         }
                     }
 
-                    QGCCheckBox {
-                        text:       qsTr("Only accept MAVs with same protocol version")
-                        checked:    QGroundControl.isVersionCheckEnabled
-                        onClicked: {
-                            QGroundControl.isVersionCheckEnabled = checked
+                    SettingsRow {
+                        label:      qsTr("Enable Remote ID")
+                        toggle:     remoteIdCheck
+
+                        QGCCheckBox {
+                            id:         remoteIdCheck
+                            checked:    QGroundControl.multiVehicleManager.RIDEnabled
+                            onClicked: {
+                                QGroundControl.multiVehicleManager.RIDEnabled = checked
+                            }
                         }
                     }
 
-                    FactCheckBox {
-                        id:         mavlinkForwardingChecked
-                        text:       qsTr("Enable MAVLink forwarding")
-                        fact:       QGroundControl.settingsManager.appSettings.forwardMavlink
+                    SettingsRow {
+                        label:      qsTr("Only accept MAVs with same protocol version")
+                        toggle:     versionCheck
+
+                        QGCCheckBox {
+                            id:         versionCheck
+                            checked:    QGroundControl.isVersionCheckEnabled
+                            onClicked: {
+                                QGroundControl.isVersionCheckEnabled = checked
+                            }
+                        }
+                    }
+
+                    SettingsRow {
+                        label:      qsTr("Enable MAVLink forwarding")
+                        toggle:     mavlinkForwardingChecked
                         visible:    QGroundControl.settingsManager.appSettings.forwardMavlink.visible
+
+                        FactCheckBox {
+                            id:     mavlinkForwardingChecked
+                            fact:   QGroundControl.settingsManager.appSettings.forwardMavlink
+                        }
                     }
 
-                    Row {
-                        spacing:    ScreenTools.defaultFontPixelWidth
-                        QGCLabel {
-                            width:              _labelWidth
-                            anchors.baseline:   mavlinkForwardingHostNameField.baseline
-                            visible:            QGroundControl.settingsManager.appSettings.forwardMavlinkHostName.visible
-                            text:               qsTr("Host name:")
-                        }
-                        FactTextField {
-                            id:                     mavlinkForwardingHostNameField
-                            fact:                   QGroundControl.settingsManager.appSettings.forwardMavlinkHostName
-                            width:                  _valueWidth
-                            visible:                QGroundControl.settingsManager.appSettings.forwardMavlinkHostName.visible
-                            enabled:                QGroundControl.settingsManager.appSettings.forwardMavlink.rawValue
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-
-                    }
-                   QGCLabel {
-                        text:       qsTr("<i> Changing the host name requires restart of application. </i>")
+                    SettingsRow {
+                        label:      qsTr("Host name")
+                        helpText:   qsTr("Changing the host name requires restart of application.")
                         visible:    QGroundControl.settingsManager.appSettings.forwardMavlinkHostName.visible
+
+                        FactTextField {
+                            id:                 mavlinkForwardingHostNameField
+                            Layout.fillWidth:   true
+                            fact:               QGroundControl.settingsManager.appSettings.forwardMavlinkHostName
+                            enabled:            QGroundControl.settingsManager.appSettings.forwardMavlink.rawValue
+                        }
                     }
                 }
             }
             //-----------------------------------------------------------------
             //-- Stream Rates
-            Item {
+            Column {
                 id:                         apmStreamRatesLabel
-                width:                      __mavlinkRoot.width * 0.8
-                height:                     streamRatesLabel.height
-                anchors.margins:            ScreenTools.defaultFontPixelWidth
+                width:                      _sectionWidth
+                spacing:                    ScreenTools.defaultFontPixelHeight * 0.25
                 anchors.horizontalCenter:   parent.horizontalCenter
                 visible:                    _showAPMStreamRates
                 QGCLabel {
-                    id:             streamRatesLabel
-                    text:           qsTr("Telemetry Stream Rates")
-                    font.family:    ScreenTools.demiboldFontFamily
+                    id:         streamRatesLabel
+                    text:       qsTr("Telemetry Stream Rates")
+                    font.bold:  true
                 }
+                Rectangle { width: parent.width; height: 1; color: qgcPal.text }
             }
             Rectangle {
-                height:                     streamRatesColumn.height + (ScreenTools.defaultFontPixelHeight * 2)
-                width:                      __mavlinkRoot.width * 0.8
+                height:                     streamRatesColumn.height + (_panelMargins * 2)
+                width:                      _sectionWidth
                 color:                      qgcPal.windowShade
-                anchors.margins:            ScreenTools.defaultFontPixelWidth
+                radius:                     ScreenTools.defaultFontPixelWidth / 2
                 anchors.horizontalCenter:   parent.horizontalCenter
                 visible:                    _showAPMStreamRates
 
                 ColumnLayout {
                     id:                 streamRatesColumn
-                    spacing:            ScreenTools.defaultFontPixelHeight / 2
-                    anchors.centerIn:   parent
+                    anchors.margins:    _panelMargins
+                    anchors.top:        parent.top
+                    anchors.left:       parent.left
+                    anchors.right:      parent.right
+                    spacing:            0
 
                     property bool allStreamsControlledByVehicle: !QGroundControl.settingsManager.appSettings.apmStartMavlinkStreams.rawValue
+                    property var  _streamRates: QGroundControl.settingsManager.apmMavlinkStreamRateSettings
 
-                    QGCCheckBox {
-                        text:               qsTr("All Streams Controlled By Vehicle Settings")
-                        checked:            streamRatesColumn.allStreamsControlledByVehicle
-                        onClicked:          QGroundControl.settingsManager.appSettings.apmStartMavlinkStreams.rawValue = !checked
+                    SettingsRow {
+                        label:          qsTr("All Streams Controlled By Vehicle Settings")
+                        toggle:         allStreamsCheck
+                        showDivider:    false
+
+                        QGCCheckBox {
+                            id:         allStreamsCheck
+                            checked:    streamRatesColumn.allStreamsControlledByVehicle
+                            onClicked:  QGroundControl.settingsManager.appSettings.apmStartMavlinkStreams.rawValue = !checked
+                        }
                     }
 
-                    GridLayout {
-                        columns:    2
-                        enabled:    !streamRatesColumn.allStreamsControlledByVehicle
+                    Repeater {
+                        model: [
+                            { label: qsTr("Raw Sensors"),       fact: streamRatesColumn._streamRates ? streamRatesColumn._streamRates.streamRateRawSensors : null },
+                            { label: qsTr("Extended Status"),   fact: streamRatesColumn._streamRates ? streamRatesColumn._streamRates.streamRateExtendedStatus : null },
+                            { label: qsTr("RC Channel"),        fact: streamRatesColumn._streamRates ? streamRatesColumn._streamRates.streamRateRCChannels : null },
+                            { label: qsTr("Position"),          fact: streamRatesColumn._streamRates ? streamRatesColumn._streamRates.streamRatePosition : null },
+                            { label: qsTr("Extra 1"),           fact: streamRatesColumn._streamRates ? streamRatesColumn._streamRates.streamRateExtra1 : null },
+                            { label: qsTr("Extra 2"),           fact: streamRatesColumn._streamRates ? streamRatesColumn._streamRates.streamRateExtra2 : null },
+                            { label: qsTr("Extra 3"),           fact: streamRatesColumn._streamRates ? streamRatesColumn._streamRates.streamRateExtra3 : null }
+                        ]
 
-                        QGCLabel { text:  qsTr("Raw Sensors") }
-                        FactComboBox {
-                            fact:                   QGroundControl.settingsManager.apmMavlinkStreamRateSettings ? QGroundControl.settingsManager.apmMavlinkStreamRateSettings.streamRateRawSensors : null
-                            indexModel:             false
-                            Layout.preferredWidth:  _valueWidth
-                        }
+                        SettingsRow {
+                            label:      modelData.label
+                            enabled:    !streamRatesColumn.allStreamsControlledByVehicle
 
-                        QGCLabel { text:  qsTr("Extended Status") }
-                        FactComboBox {
-                            fact:                   QGroundControl.settingsManager.apmMavlinkStreamRateSettings ? QGroundControl.settingsManager.apmMavlinkStreamRateSettings.streamRateExtendedStatus : null
-                            indexModel:             false
-                            Layout.preferredWidth:  _valueWidth
-                        }
-
-                        QGCLabel { text:  qsTr("RC Channel") }
-                        FactComboBox {
-                            fact:                   QGroundControl.settingsManager.apmMavlinkStreamRateSettings ? QGroundControl.settingsManager.apmMavlinkStreamRateSettings.streamRateRCChannels : null
-                            indexModel:             false
-                            Layout.preferredWidth:  _valueWidth
-                        }
-
-                        QGCLabel { text:  qsTr("Position") }
-                        FactComboBox {
-                            fact:                   QGroundControl.settingsManager.apmMavlinkStreamRateSettings ? QGroundControl.settingsManager.apmMavlinkStreamRateSettings.streamRatePosition : null
-                            indexModel:             false
-                            Layout.preferredWidth:  _valueWidth
-                        }
-
-                        QGCLabel { text:  qsTr("Extra 1") }
-                        FactComboBox {
-                            fact:                   QGroundControl.settingsManager.apmMavlinkStreamRateSettings ? QGroundControl.settingsManager.apmMavlinkStreamRateSettings.streamRateExtra1 : null
-                            indexModel:             false
-                            Layout.preferredWidth:  _valueWidth
-                        }
-
-                        QGCLabel { text:  qsTr("Extra 2") }
-                        FactComboBox {
-                            fact:                   QGroundControl.settingsManager.apmMavlinkStreamRateSettings ? QGroundControl.settingsManager.apmMavlinkStreamRateSettings.streamRateExtra2 : null
-                            indexModel:             false
-                            Layout.preferredWidth:  _valueWidth
-                        }
-
-                        QGCLabel { text:  qsTr("Extra 3") }
-                        FactComboBox {
-                            fact:                   QGroundControl.settingsManager.apmMavlinkStreamRateSettings ? QGroundControl.settingsManager.apmMavlinkStreamRateSettings.streamRateExtra3 : null
-                            indexModel:             false
-                            Layout.preferredWidth:  _valueWidth
+                            FactComboBox {
+                                Layout.fillWidth:   true
+                                fact:               modelData.fact
+                                indexModel:         false
+                            }
                         }
                     }
                 }
             }
             //-----------------------------------------------------------------
             //-- Mavlink Status
-            Item {
-                width:              __mavlinkRoot.width * 0.8
-                height:             mavStatusLabel.height
-                anchors.margins:    ScreenTools.defaultFontPixelWidth
-                anchors.horizontalCenter: parent.horizontalCenter
+            Column {
+                width:                      _sectionWidth
+                spacing:                    ScreenTools.defaultFontPixelHeight * 0.25
+                anchors.horizontalCenter:   parent.horizontalCenter
                 QGCLabel {
-                    id:             mavStatusLabel
-                    text:           qsTr("MAVLink Link Status (Current Vehicle)")
-                    font.family:    ScreenTools.demiboldFontFamily
+                    id:         mavStatusLabel
+                    text:       qsTr("MAVLink Link Status (Current Vehicle)")
+                    font.bold:  true
                 }
+                Rectangle { width: parent.width; height: 1; color: qgcPal.text }
             }
             Rectangle {
-                height:         mavStatusColumn.height + (ScreenTools.defaultFontPixelHeight * 2)
-                width:          __mavlinkRoot.width * 0.8
-                color:          qgcPal.windowShade
-                anchors.margins: ScreenTools.defaultFontPixelWidth
-                anchors.horizontalCenter: parent.horizontalCenter
-                Column {
-                    id:         mavStatusColumn
-                    width:      gcsColumn.width
-                    spacing:    _columnSpacing
-                    anchors.centerIn: parent
-                    //-----------------------------------------------------------------
-                    Row {
-                        spacing:    ScreenTools.defaultFontPixelWidth
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        QGCLabel {
-                            width:              _labelWidth
-                            text:               qsTr("Total messages sent (computed):")
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-                        QGCLabel {
-                            width:              _valueWidth
-                            text:               globals.activeVehicle ? globals.activeVehicle.mavlinkSentCount : qsTr("Not Connected")
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-                    }
-                    //-----------------------------------------------------------------
-                    Row {
-                        spacing:    ScreenTools.defaultFontPixelWidth
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        QGCLabel {
-                            width:              _labelWidth
-                            text:               qsTr("Total messages received:")
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-                        QGCLabel {
-                            width:              _valueWidth
-                            text:               globals.activeVehicle ? globals.activeVehicle.mavlinkReceivedCount : qsTr("Not Connected")
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-                    }
-                    //-----------------------------------------------------------------
-                    Row {
-                        spacing:    ScreenTools.defaultFontPixelWidth
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        QGCLabel {
-                            width:              _labelWidth
-                            text:               qsTr("Total message loss:")
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-                        QGCLabel {
-                            width:              _valueWidth
-                            text:               globals.activeVehicle ? globals.activeVehicle.mavlinkLossCount : qsTr("Not Connected")
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-                    }
-                    //-----------------------------------------------------------------
-                    Row {
-                        spacing:    ScreenTools.defaultFontPixelWidth
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        QGCLabel {
-                            width:              _labelWidth
-                            text:               qsTr("Loss rate:")
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-                        QGCLabel {
-                            width:              _valueWidth
-                            text:               globals.activeVehicle ? globals.activeVehicle.mavlinkLossPercent.toFixed(0) + '%' : qsTr("Not Connected")
-                            anchors.verticalCenter: parent.verticalCenter
+                height:                     mavStatusColumn.height + (_panelMargins * 2)
+                width:                      _sectionWidth
+                color:                      qgcPal.windowShade
+                radius:                     ScreenTools.defaultFontPixelWidth / 2
+                anchors.horizontalCenter:   parent.horizontalCenter
+
+                ColumnLayout {
+                    id:                 mavStatusColumn
+                    anchors.margins:    _panelMargins
+                    anchors.top:        parent.top
+                    anchors.left:       parent.left
+                    anchors.right:      parent.right
+                    spacing:            0
+
+                    Repeater {
+                        model: [
+                            { label: qsTr("Total messages sent (computed)"),    value: globals.activeVehicle ? globals.activeVehicle.mavlinkSentCount : qsTr("Not Connected") },
+                            { label: qsTr("Total messages received"),           value: globals.activeVehicle ? globals.activeVehicle.mavlinkReceivedCount : qsTr("Not Connected") },
+                            { label: qsTr("Total message loss"),                value: globals.activeVehicle ? globals.activeVehicle.mavlinkLossCount : qsTr("Not Connected") },
+                            { label: qsTr("Loss rate"),                         value: globals.activeVehicle ? globals.activeVehicle.mavlinkLossPercent.toFixed(0) + '%' : qsTr("Not Connected") }
+                        ]
+
+                        SettingsRow {
+                            label:          modelData.label
+                            showDivider:    index > 0
+
+                            QGCLabel {
+                                Layout.fillWidth:       true
+                                horizontalAlignment:    Text.AlignRight
+                                text:                   modelData.value
+                            }
                         }
                     }
                 }

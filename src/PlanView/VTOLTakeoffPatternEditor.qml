@@ -66,17 +66,18 @@ Rectangle {
 
             Item { width: 1; height: _spacer }
 
-            GridLayout {
+            ColumnLayout {
                 anchors.left:    parent.left
                 anchors.right:   parent.right
-                columns:         2
+                spacing:         _margin
 
-                QGCLabel { text: qsTr("Altitude") }
-
-                AltitudeFactTextField {
-                    Layout.fillWidth:   true
-                    fact:               missionItem.vtolAlt
-                    altitudeMode:       _altitudeMode
+                StackedField {
+                    label: qsTr("Altitude")
+                    AltitudeFactTextField {
+                        Layout.fillWidth:   true
+                        fact:               missionItem.vtolAlt
+                        altitudeMode:       _altitudeMode
+                    }
                 }
             }
         }
@@ -97,35 +98,35 @@ Rectangle {
 
             Item { width: 1; height: _spacer }
 
-            GridLayout {
+            ColumnLayout {
                 anchors.left:    parent.left
                 anchors.right:   parent.right
-                columns:         2
+                spacing:         _margin
 
-                QGCLabel { text: qsTr("Altitude") }
-
-                AltitudeFactTextField {
-                    Layout.fillWidth:   true
-                    fact:               missionItem.climboutAlt
-                    altitudeMode:       _altitudeMode
+                StackedField {
+                    label: qsTr("Altitude")
+                    AltitudeFactTextField {
+                        Layout.fillWidth:   true
+                        fact:               missionItem.climboutAlt
+                        altitudeMode:       _altitudeMode
+                    }
                 }
 
-                QGCLabel { text: qsTr("Takeoff Dist") }
-
-                FactTextField {
-                    fact:               missionItem.takeoffDist
-                    Layout.fillWidth:   true
+                StackedField {
+                    label: qsTr("Takeoff Dist")
+                    FactTextField {
+                        fact:               missionItem.takeoffDist
+                        Layout.fillWidth:   true
+                    }
                 }
 
-                QGCLabel {
-                    text:       qsTr("Loiter Radius")
+                StackedField {
+                    label:      qsTr("Loiter Radius")
                     visible:    missionItem.useLoiterToAlt.rawValue
-                }
-
-                FactTextField {
-                    Layout.fillWidth:   true
-                    fact:               missionItem.loiterRadius
-                    visible:            missionItem.useLoiterToAlt.rawValue
+                    FactTextField {
+                        Layout.fillWidth:   true
+                        fact:               missionItem.loiterRadius
+                    }
                 }
             }
         }
@@ -183,12 +184,6 @@ Rectangle {
             spacing:        ScreenTools.defaultFontPixelHeight
             visible:        !takeoffCoordColumn.visible
 
-            onVisibleChanged: {
-                if (visible) {
-                    console.log(missionItem.takeoffDist.rawValue)
-                }
-            }
-
             QGCLabel {
                 Layout.fillWidth:   true
                 wrapMode:           Text.WordWrap
@@ -201,7 +196,6 @@ Rectangle {
                 onClicked: {
                     missionItem.wizardMode = false
                     missionItem.landingDragAngleOnly = false
-                    missionItem.useLoiterToAlt.rawValue = false
                 }
             }
         }

@@ -25,7 +25,7 @@ Button {
     property alias wrapMode:            text.wrapMode
     property alias horizontalAlignment: text.horizontalAlignment
 
-    property bool   _showHighlight:     pressed | hovered | checked
+    property bool   _showHighlight:     pressed | checked   // Accent colour only while pressed or checked, hover only tints
 
     property int _horizontalPadding:    ScreenTools.defaultFontPixelWidth
     property int _verticalPadding:      Math.round(ScreenTools.defaultFontPixelHeight * heightFactor)
@@ -41,7 +41,7 @@ Button {
         border.color:   qgcPal.buttonText
         color:          _showHighlight ?
                             qgcPal.buttonHighlight :
-                            (primary ? qgcPal.primaryButton : qgcPal.button)
+                            (hovered ? Qt.lighter(primary ? qgcPal.primaryButton : qgcPal.button, 1.15) : (primary ? qgcPal.primaryButton : qgcPal.button))
     }
 
     contentItem: Item {

@@ -31,19 +31,18 @@ TransectStyleComplexItemEditor {
     Component {
         id: _transectValuesComponent
 
-        GridLayout {
+        ColumnLayout {
             Layout.fillWidth:   true
-            columnSpacing:      _margin
-            rowSpacing:         _margin
-            columns:            2
+            spacing:            _margin
 
-            QGCLabel { text: qsTr("Angle") }
-            FactTextField {
-                fact:                   missionItem.gridAngle
-                Layout.fillWidth:       true
-                onUpdated:              angleSlider.value = missionItem.gridAngle.value
+            StackedField {
+                label: qsTr("Angle")
+                FactTextField {
+                    fact:                   missionItem.gridAngle
+                    Layout.fillWidth:       true
+                    onUpdated:              angleSlider.value = missionItem.gridAngle.value
+                }
             }
-            Item { width: 1; height: _spacer * 2 }
             QGCSlider {
                 id:                     angleSlider
                 minimumValue:           0
@@ -52,25 +51,20 @@ TransectStyleComplexItemEditor {
                 tickmarksEnabled:       false
                 implicitHeight:         30
                 Layout.fillWidth:       true
-                Layout.columnSpan:      2
                 onValueChanged:         missionItem.gridAngle.value = value
                 Component.onCompleted:  value = missionItem.gridAngle.value
                 updateValueWhileDragging: true
             }
-            Item { width: 1; height: _spacer * 2 }
-            Item { width: 1; height: _spacer * 1 }
-            QGCLabel {
-                text:       qsTr("Turnaround dist")
+            StackedField {
+                label:      qsTr("Turnaround dist")
                 visible:    !forPresets
-            }
-            FactTextField {
-                Layout.fillWidth:   true
-                fact:               missionItem.turnAroundDistance
-                visible:            !forPresets
+                FactTextField {
+                    Layout.fillWidth:   true
+                    fact:               missionItem.turnAroundDistance
+                }
             }
 
             QGCOptionsComboBox {
-                Layout.columnSpan:  2
                 Layout.fillWidth:   true
                 visible:            !forPresets
 

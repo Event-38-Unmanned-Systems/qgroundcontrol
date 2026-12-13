@@ -34,6 +34,13 @@
     "default":      false
 },
 {
+    "name":         "rebuildLandingFromVehicle",
+    "shortDesc":    "Rebuild landing patterns from downloaded missions",
+    "longDesc":     "When a mission is downloaded from the vehicle, rebuild its landing pattern as a landing pattern item instead of separate waypoints. Some values (such as the loiter radius) may differ slightly from the original plan, so check the pattern before uploading.",
+    "type":         "bool",
+    "default":      false
+},
+{
     "name":         "vtolTransitionDistance",
     "shortDesc":    "Amount of distance required for vehicle to complete a transition",
     "type":         "double",

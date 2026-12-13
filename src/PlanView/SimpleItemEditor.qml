@@ -203,67 +203,59 @@ Rectangle {
                 }
             }
 
-            GridLayout {
+            ColumnLayout {
                 anchors.left:   parent.left
                 anchors.right:  parent.right
-                flow:           GridLayout.TopToBottom
-                rows:           missionItem.textFieldFacts.count +
-                                missionItem.nanFacts.count //+
-                                //(missionItem.speedSection.available ? 1 : 0)
-                columns:        2
+                spacing:        _margin
 
                 Repeater {
                     model: missionItem.textFieldFacts
 
-                    QGCLabel { text: object.name }
+                    StackedField {
+                        label: object.name
+
+                        FactTextField {
+                            showUnits:          true
+                            fact:               object
+                            Layout.fillWidth:   true
+                            enabled:            !object.readOnly
+                        }
+                    }
                 }
 
+                // Optional values: the switch above the box turns the value on (0) or off (NaN)
                 Repeater {
                     model: missionItem.nanFacts
 
-                    QGCCheckBox {
-                        text:           object.name
-                        checked:        !isNaN(object.rawValue)
-                        onClicked:      object.rawValue = checked ? 0 : NaN
-                    }
-                }
-
-                QGCCheckBox {
-                    id:         flightSpeedCheckbox
-                    text:       qsTr("Flight Speed")
-                    checked:    missionItem.speedSection.specifyFlightSpeed
-                    onClicked:  missionItem.speedSection.specifyFlightSpeed = checked
-                    visible:    false //missionItem.speedSection.available
-                }
-
-
-                Repeater {
-                    model: missionItem.textFieldFacts
-
-                    FactTextField {
-                        showUnits:          true
-                        fact:               object
+                    ColumnLayout {
                         Layout.fillWidth:   true
-                        enabled:            !object.readOnly
+                        spacing:            0
+
+                        QGCCheckBox {
+                            text:           object.name
+                            checked:        !isNaN(object.rawValue)
+                            onClicked:      object.rawValue = checked ? 0 : NaN
+                        }
+
+                        FactTextField {
+                            showUnits:          true
+                            fact:               object
+                            Layout.fillWidth:   true
+                            enabled:            !isNaN(object.rawValue)
+                        }
                     }
                 }
+            }
 
-                Repeater {
-                    model: missionItem.nanFacts
-
-                    FactTextField {
-                        showUnits:          true
-                        fact:               object
-                        Layout.fillWidth:   true
-                        enabled:            !isNaN(object.rawValue)
-                    }
-                }
-
-                FactTextField {
-                    fact:               missionItem.speedSection.flightSpeed
-                    Layout.fillWidth:   true
-                    enabled:            flightSpeedCheckbox.checked
-                    visible:           false //missionItem.speedSection.available
+            // Direction is the sign of the radius; a radius of 0 has no sign so the box is disabled
+            QGCCheckBox {
+                text:       qsTr("Loiter clockwise")
+                visible:    missionItem.showLoiterDirection
+                enabled:    missionItem.loiterRadius !== 0
+                checked:    missionItem.loiterClockwise
+                onClicked: {
+                    missionItem.loiterClockwise = checked
+                    checked = Qt.binding(function() { return missionItem.loiterClockwise })
                 }
             }
 

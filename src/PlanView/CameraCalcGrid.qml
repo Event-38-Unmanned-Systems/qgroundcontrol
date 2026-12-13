@@ -37,54 +37,66 @@ Column {
         spacing:        _margin
         visible:        !cameraCalc.isManualCamera
 
-        GridLayout {
-            Layout.fillWidth:   true
-            columnSpacing:      _margin
-            rowSpacing:         _margin
-            columns:            2
-
-        QGCLabel { text: qsTr("Overlap") }
-        FactTextField {
-            fact:                   cameraCalc.frontalOverlap
+        StackedField {
+            anchors.left:   parent.left
+            anchors.right:  parent.right
+            label:          qsTr("Overlap")
+            FactTextField {
+                Layout.fillWidth:       true
+                fact:                   cameraCalc.frontalOverlap
+            }
         }
-        QGCLabel { text: qsTr("Sidelap") }
-        FactTextField {
-            fact:                   cameraCalc.sideOverlap
+        StackedField {
+            anchors.left:   parent.left
+            anchors.right:  parent.right
+            label:          qsTr("Sidelap")
+            FactTextField {
+                Layout.fillWidth:       true
+                fact:                   cameraCalc.sideOverlap
+            }
         }
-        QGCLabel { text: qsTr("Altitude") }
-        AltitudeFactTextField {
-            fact:                       cameraCalc.distanceToSurface
-            altitudeMode:               cameraCalc.distanceMode
-        }
+        StackedField {
+            anchors.left:   parent.left
+            anchors.right:  parent.right
+            label:          qsTr("Altitude")
+            AltitudeFactTextField {
+                Layout.fillWidth:           true
+                fact:                       cameraCalc.distanceToSurface
+                altitudeMode:               cameraCalc.distanceMode
+            }
         }
     } // Column - Camera spec based ui
 
     // No camera spec ui
-    GridLayout {
+    ColumnLayout {
         anchors.left:   parent.left
         anchors.right:  parent.right
-        columnSpacing:  _margin
-        rowSpacing:     _margin
-        columns:        2
+        spacing:        _margin
         visible:        cameraCalc.isManualCamera
 
-        QGCLabel { text: distanceToSurfaceLabel }
-        AltitudeFactTextField {
-            fact:                       cameraCalc.distanceToSurface
-            altitudeMode:               cameraCalc.distanceMode
-            Layout.fillWidth:           true
+        StackedField {
+            label: distanceToSurfaceLabel
+            AltitudeFactTextField {
+                fact:                       cameraCalc.distanceToSurface
+                altitudeMode:               cameraCalc.distanceMode
+                Layout.fillWidth:           true
+            }
         }
 
-        QGCLabel { text: frontalDistanceLabel }
-        FactTextField {
-            Layout.fillWidth:   true
-            fact:               cameraCalc.adjustedFootprintFrontal
+        StackedField {
+            label: frontalDistanceLabel
+            FactTextField {
+                Layout.fillWidth:   true
+                fact:               cameraCalc.adjustedFootprintFrontal
+            }
         }
 
-        QGCLabel { text: sideDistanceLabel }
-        FactTextField {
-            Layout.fillWidth:   true
-            fact:               cameraCalc.adjustedFootprintSide
+        StackedField {
+            label: sideDistanceLabel
+            FactTextField {
+                Layout.fillWidth:   true
+                fact:               cameraCalc.adjustedFootprintSide
+            }
         }
-    } // GridLayout
+    } // ColumnLayout
 } // Column

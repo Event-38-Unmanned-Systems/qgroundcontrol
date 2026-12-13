@@ -113,6 +113,14 @@ void TakeoffComplexItem::setClimboutCoordinate(const QGeoCoordinate& coordinate)
             emit exitCoordinateChanged(coordinate);
             emit climboutCoordinateChanged(coordinate);
         } else {
+            // First placement of a new takeoff (not a load): start at the shortest allowed distance
+            if (!_ignoreRecalcSignals) {
+                double minDist = takeoffDist()->rawMin().toDouble();
+                if (useLoiterToAlt()->rawValue().toBool()) {
+                    minDist += loiterRadius()->rawValue().toDouble();
+                }
+                takeoffDist()->setRawValue(minDist);
+            }
             _ignoreRecalcSignals = true;
             emit exitCoordinateChanged(coordinate);
             emit climboutCoordinateChanged(coordinate);
@@ -264,14 +272,10 @@ void TakeoffComplexItem::_recalcFromCoordinateChange(void)
 
 int TakeoffComplexItem::lastSequenceNumber(void) const
 {
-    // Fixed items are:
-    //  land start, loiter, land
-    // Optional items are:
-    //  stop photos/video
+    // Must match appendMissionItems. Fixed items are:
+    //  VTOL takeoff, climbout
 
-    int _sequenceNumber = 2;
-
-    return _sequenceNumber;
+    return _sequenceNumber + 1;
 }
 
 void TakeoffComplexItem::appendMissionItems(QList<MissionItem*>& items, QObject* missionItemParent)

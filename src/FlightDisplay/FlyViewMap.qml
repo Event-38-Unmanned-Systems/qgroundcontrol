@@ -249,6 +249,12 @@ FlightMap {
             onPointAdded:           trajectoryPolyline.addCoordinate(coordinate)
             onUpdateLastPoint:      trajectoryPolyline.replaceCoordinate(trajectoryPolyline.pathLength() - 1, coordinate)
             onPointsCleared:        trajectoryPolyline.path = []
+            onPointsRemovedFromStart: {
+                for (var i = 0; i < count; i++) {
+                    trajectoryPolyline.removeCoordinate(0)
+                }
+            }
+            onUpdateFirstPoint:     trajectoryPolyline.replaceCoordinate(0, coordinate)
         }
     }
 
@@ -339,13 +345,14 @@ FlightMap {
         }
     }
 
-    // Camera trigger points
+    // Camera trigger points: small dots above the flight path trail, below the vehicle and mission items
     MapItemView {
-        model: _activeVehicle ? _activeVehicle.cameraTriggerPoints : 0
+        model:      _activeVehicle ? _activeVehicle.cameraTriggerPoints : 0
+        visible:    QGroundControl.settingsManager.flyViewSettings.showPhotoMarkers.rawValue
 
         delegate: CameraTriggerIndicator {
             coordinate:     object.coordinate
-            z:              QGroundControl.zOrderTopMost
+            z:              QGroundControl.zOrderTrajectoryLines + 0.5
         }
     }
     // Trillium: direction indicator on the vehicle. A fixed-size wedge (on screen) pointing where the camera looks

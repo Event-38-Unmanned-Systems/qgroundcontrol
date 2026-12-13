@@ -17,21 +17,18 @@ import QGroundControl.ScreenTools   1.0
 import QGroundControl.Palette       1.0
 
 ColumnLayout {
-    spacing: _rowSpacing
+    spacing: 0
 
     function saveSettings() {
         // No Need
     }
 
-    GridLayout {
-        columns:        2
-        rowSpacing:     _rowSpacing
-        columnSpacing:  _colSpacing
+    SettingsRow {
+        label: qsTr("Serial Port")
 
-        QGCLabel { text: qsTr("Serial Port") }
         QGCComboBox {
             id:                     commPortCombo
-            Layout.preferredWidth:  _secondColumnWidth
+            Layout.fillWidth:       true
             enabled:                QGroundControl.linkManager.serialPorts.length > 0
 
             onActivated: {
@@ -70,10 +67,14 @@ ColumnLayout {
             }
         }
 
-        QGCLabel { text: qsTr("Baud Rate") }
+    }
+
+    SettingsRow {
+        label: qsTr("Baud Rate")
+
         QGCComboBox {
             id:                     baudCombo
-            Layout.preferredWidth:  _secondColumnWidth
+            Layout.fillWidth:       true
             model:                  QGroundControl.linkManager.serialBaudRates
 
             onActivated: {
@@ -97,28 +98,34 @@ ColumnLayout {
         }
     }
 
-    QGCCheckBox {
-        id:         advancedSettings
-        text:       qsTr("Advanced Settings")
-        checked:    false
-    }
-
-    GridLayout {
-        columns:        2
-        rowSpacing:     _rowSpacing
-        columnSpacing:  _colSpacing
-        visible:        advancedSettings.checked
+    SettingsRow {
+        label:  qsTr("Advanced Settings")
+        toggle: advancedSettings
 
         QGCCheckBox {
-            Layout.columnSpan:  2
-            text:               qsTr("Enable Flow Control")
+            id:         advancedSettings
+            checked:    false
+        }
+    }
+
+    SettingsRow {
+        label:      qsTr("Enable Flow Control")
+        toggle:     flowControlCheck
+        visible:    advancedSettings.checked
+
+        QGCCheckBox {
+            id:                 flowControlCheck
             checked:            subEditConfig.flowControl !== 0
             onCheckedChanged:   subEditConfig.flowControl = checked ? 1 : 0
         }
+    }
 
-        QGCLabel { text: qsTr("Parity") }
+    SettingsRow {
+        label:      qsTr("Parity")
+        visible:    advancedSettings.checked
+
         QGCComboBox {
-            Layout.preferredWidth:  _secondColumnWidth
+            Layout.fillWidth:       true
             model:                  [qsTr("None"), qsTr("Even"), qsTr("Odd")]
 
             onActivated: {
@@ -154,17 +161,27 @@ ColumnLayout {
             }
         }
 
-        QGCLabel { text: qsTr("Data Bits") }
+    }
+
+    SettingsRow {
+        label:      qsTr("Data Bits")
+        visible:    advancedSettings.checked
+
         QGCComboBox {
-            Layout.preferredWidth:  _secondColumnWidth
+            Layout.fillWidth:       true
             model:                  [ "5", "6", "7", "8" ]
             currentIndex:           Math.max(Math.min(subEditConfig.dataBits - 5, 0), 3)
             onActivated:            subEditConfig.dataBits = index + 5
         }
 
-        QGCLabel { text: qsTr("Stop Bits") }
+    }
+
+    SettingsRow {
+        label:      qsTr("Stop Bits")
+        visible:    advancedSettings.checked
+
         QGCComboBox {
-            Layout.preferredWidth:  _secondColumnWidth
+            Layout.fillWidth:       true
             model:                  [ "1", "2" ]
             currentIndex:           Math.max(Math.min(subEditConfig.stopBits - 1, 0), 1)
             onActivated:            subEditConfig.stopBits = index + 1

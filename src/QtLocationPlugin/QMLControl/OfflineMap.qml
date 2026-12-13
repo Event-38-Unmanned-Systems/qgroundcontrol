@@ -260,151 +260,124 @@ Item {
                 anchors.fill:   parent
                 contentHeight:  optionsColumn.height
 
-                Column {
+                ColumnLayout {
                     id:                 optionsColumn
                     anchors.margins:    ScreenTools.defaultFontPixelWidth
                     anchors.left:       parent.left
                     anchors.right:      parent.right
                     anchors.top:        parent.top
-                    spacing:            ScreenTools.defaultFontPixelHeight / 2
+                    spacing:            0
 
-                    QGCLabel { text:       qsTr("Max Cache Disk Size (MB):") }
+                    property real _controlWidth: Math.min(ScreenTools.defaultFontPixelWidth * 30, width * 0.45)
 
-                    QGCTextField {
-                        id:                 maxCacheSize
-                        maximumLength:      6
-                        inputMethodHints:   Qt.ImhDigitsOnly
-                        validator:          IntValidator {bottom: 1; top: 262144;}
-                        text:               QGroundControl.mapEngineManager.maxDiskCache
+                    SettingsRow {
+                        label:          qsTr("Max Cache Disk Size (MB)")
+                        controlWidth:   optionsColumn._controlWidth
+                        showDivider:    false
+
+                        QGCTextField {
+                            id:                 maxCacheSize
+                            Layout.fillWidth:   true
+                            maximumLength:      6
+                            inputMethodHints:   Qt.ImhDigitsOnly
+                            validator:          IntValidator {bottom: 1; top: 262144;}
+                            text:               QGroundControl.mapEngineManager.maxDiskCache
+                        }
                     }
 
-                    Item { width: 1; height: 1 }
+                    SettingsRow {
+                        label:          qsTr("Max Cache Memory Size (MB)")
+                        helpText:       qsTr("Memory cache changes require a restart to take effect.")
+                        controlWidth:   optionsColumn._controlWidth
 
-                    QGCLabel {
-                        anchors.left:   parent.left
-                        anchors.right:  parent.right
-                        wrapMode:       Text.WordWrap
-                        text:           qsTr("Max Cache Memory Size (MB):")
+                        QGCTextField {
+                            id:                 maxCacheMemSize
+                            Layout.fillWidth:   true
+                            maximumLength:      4
+                            inputMethodHints:   Qt.ImhDigitsOnly
+                            validator:          IntValidator {bottom: 1; top: 1024;}
+                            text:               QGroundControl.mapEngineManager.maxMemCache
+                        }
                     }
 
-                    QGCTextField {
-                        id:                 maxCacheMemSize
-                        maximumLength:      4
-                        inputMethodHints:   Qt.ImhDigitsOnly
-                        validator:          IntValidator {bottom: 1; top: 1024;}
-                        text:               QGroundControl.mapEngineManager.maxMemCache
-                    }
-
-                    QGCLabel {
-                        anchors.left:   parent.left
-                        anchors.right:  parent.right
-                        wrapMode:       Text.WordWrap
-                        font.pointSize: _adjustableFontPointSize
-                        text:           qsTr("Memory cache changes require a restart to take effect.")
-                    }
-
-                    Item { width: 1; height: 1; visible: _mapboxFact ? _mapboxFact.visible : false }
-                    QGCLabel { text: qsTr("Mapbox Access Token"); visible: _mapboxFact ? _mapboxFact.visible : false }
-                    FactTextField {
-                        fact:               _mapboxFact
-                        visible:            _mapboxFact ? _mapboxFact.visible : false
-                        maximumLength:      256
-                        width:              ScreenTools.defaultFontPixelWidth * 30
-                    }
-                    QGCLabel {
-                        anchors.left:   parent.left
-                        anchors.right:  parent.right
-                        wrapMode:       Text.WordWrap
-                        text:           qsTr("To enable Mapbox maps, enter your access token.")
+                    SettingsRow {
+                        label:          qsTr("Mapbox Access Token")
+                        helpText:       qsTr("To enable Mapbox maps, enter your access token.")
+                        controlWidth:   optionsColumn._controlWidth
                         visible:        _mapboxFact ? _mapboxFact.visible : false
-                        font.pointSize: _adjustableFontPointSize
+
+                        FactTextField {
+                            Layout.fillWidth:   true
+                            fact:               _mapboxFact
+                            maximumLength:      256
+                        }
                     }
 
-                    Item { width: 1; height: 1; visible: _mapboxAccountFact ? _mapboxAccountFact.visible : false }
-                    QGCLabel { text: qsTr("Mapbox User Name"); visible: _mapboxAccountFact ? _mapboxAccountFact.visible : false }
-                    FactTextField {
-                        fact:               _mapboxAccountFact
-                        visible:            _mapboxAccountFact ? _mapboxAccountFact.visible : false
-                        maximumLength:      256
-                        width:              ScreenTools.defaultFontPixelWidth * 30
-                    }
-                    QGCLabel {
-                        anchors.left:   parent.left
-                        anchors.right:  parent.right
-                        wrapMode:       Text.WordWrap
-                        text:           qsTr("To enable custom Mapbox styles, enter your account name.")
+                    SettingsRow {
+                        label:          qsTr("Mapbox User Name")
+                        helpText:       qsTr("To enable custom Mapbox styles, enter your account name.")
+                        controlWidth:   optionsColumn._controlWidth
                         visible:        _mapboxAccountFact ? _mapboxAccountFact.visible : false
-                        font.pointSize: _adjustableFontPointSize
+
+                        FactTextField {
+                            Layout.fillWidth:   true
+                            fact:               _mapboxAccountFact
+                            maximumLength:      256
+                        }
                     }
 
-                    Item { width: 1; height: 1; visible: _mapboxStyleFact ? _mapboxStyleFact.visible : false }
-                    QGCLabel { text: qsTr("Mapbox Style ID"); visible: _mapboxStyleFact ? _mapboxStyleFact.visible : false }
-                    FactTextField {
-                        fact:               _mapboxStyleFact
-                        visible:            _mapboxStyleFact ? _mapboxStyleFact.visible : false
-                        maximumLength:      256
-                        width:              ScreenTools.defaultFontPixelWidth * 30
-                    }
-                    QGCLabel {
-                        anchors.left:   parent.left
-                        anchors.right:  parent.right
-                        wrapMode:       Text.WordWrap
-                        text:           qsTr("To enable custom Mapbox styles, enter your style ID.")
+                    SettingsRow {
+                        label:          qsTr("Mapbox Style ID")
+                        helpText:       qsTr("To enable custom Mapbox styles, enter your style ID.")
+                        controlWidth:   optionsColumn._controlWidth
                         visible:        _mapboxStyleFact ? _mapboxStyleFact.visible : false
-                        font.pointSize: _adjustableFontPointSize
+
+                        FactTextField {
+                            Layout.fillWidth:   true
+                            fact:               _mapboxStyleFact
+                            maximumLength:      256
+                        }
                     }
 
-                    Item { width: 1; height: 1; visible: _esriFact ? _esriFact.visible : false }
-                    QGCLabel { text: qsTr("Esri Access Token"); visible: _esriFact ? _esriFact.visible : false }
-                    FactTextField {
-                        fact:               _esriFact
-                        visible:            _esriFact ? _esriFact.visible : false
-                        maximumLength:      256
-                        width:              ScreenTools.defaultFontPixelWidth * 30
-                    }
-                    QGCLabel {
-                        anchors.left:   parent.left
-                        anchors.right:  parent.right
-                        wrapMode:       Text.WordWrap
-                        text:           qsTr("To enable Esri maps, enter your access token.")
+                    SettingsRow {
+                        label:          qsTr("Esri Access Token")
+                        helpText:       qsTr("To enable Esri maps, enter your access token.")
+                        controlWidth:   optionsColumn._controlWidth
                         visible:        _esriFact ? _esriFact.visible : false
-                        font.pointSize: _adjustableFontPointSize
+
+                        FactTextField {
+                            Layout.fillWidth:   true
+                            fact:               _esriFact
+                            maximumLength:      256
+                        }
                     }
 
-                    Item { width: 1; height: 1; visible: _vworldFact ? _vworldFact.visible : false }
-                    QGCLabel { text: qsTr("VWorld Access Token"); visible: _vworldFact ? _vworldFact.visible : false }
-                    FactTextField {
-                        fact:               _vworldFact
-                        visible:            _vworldFact ? _vworldFact.visible : false
-                        maximumLength:      256
-                        width:              ScreenTools.defaultFontPixelWidth * 30
-                    }
-                    QGCLabel {
-                        anchors.left:   parent.left
-                        anchors.right:  parent.right
-                        wrapMode:       Text.WordWrap
-                        text:           qsTr("To enable VWorld maps, enter your access token.")
+                    SettingsRow {
+                        label:          qsTr("VWorld Access Token")
+                        helpText:       qsTr("To enable VWorld maps, enter your access token.")
+                        controlWidth:   optionsColumn._controlWidth
                         visible:        _vworldFact ? _vworldFact.visible : false
-                        font.pointSize: _adjustableFontPointSize
+
+                        FactTextField {
+                            Layout.fillWidth:   true
+                            fact:               _vworldFact
+                            maximumLength:      256
+                        }
                     }
 
-                    Item { width: 1; height: 1; visible: _customURLFact ? _customURLFact.visible : false }
-                    QGCLabel { text: qsTr("Custom Map URL"); visible: _customURLFact ? _customURLFact.visible : false }
-                    FactTextField {
-                        fact:               _customURLFact
-                        visible:            _customURLFact ? _customURLFact.visible : false
-                        maximumLength:      256
-                        width:              ScreenTools.defaultFontPixelWidth * 30
-                    }
-                    QGCLabel {
-                        anchors.left:   parent.left
-                        anchors.right:  parent.right
-                        wrapMode:       Text.WordWrap
-                        text:           qsTr("URL with {x} {y} {z} or {zoom} substitutions")
+                    SettingsRow {
+                        label:          qsTr("Custom Map URL")
+                        helpText:       qsTr("URL with {x} {y} {z} or {zoom} substitutions")
+                        controlWidth:   optionsColumn._controlWidth
                         visible:        _customURLFact ? _customURLFact.visible : false
-                        font.pointSize: _adjustableFontPointSize
+
+                        FactTextField {
+                            Layout.fillWidth:   true
+                            fact:               _customURLFact
+                            maximumLength:      256
+                        }
                     }
-                } // GridLayout
+                } // ColumnLayout
             } // QGCFlickable
         } // QGCViewDialog - optionsDialog
     } // Component - optionsDialogComponent
@@ -1020,42 +993,140 @@ Item {
             anchors.left:       parent.left
             anchors.right:      parent.right
             contentHeight:      _cacheList.height
-            ButtonGroup {
-                id:             buttonGroup
-                buttons:        _cacheList.children
-            }
             Column {
                 id:             _cacheList
                 width:          Math.min(_tileSetList.width, (ScreenTools.defaultFontPixelWidth  * 50).toFixed(0))
-                spacing:        ScreenTools.defaultFontPixelHeight * 0.5
+                spacing:        ScreenTools.defaultFontPixelHeight * 0.25
                 anchors.horizontalCenter: parent.horizontalCenter
-                OfflineMapButton {
-                    id:             firstButton
-                    text:           qsTr("Add New Set")
-                    width:          _cacheList.width
-                    height:         ScreenTools.defaultFontPixelHeight * (ScreenTools.isMobile ? 3 : 2)
-                    currentSet:     _currentSelection
-                    onClicked: {
-                        offlineMapView._currentSelection = null
-                        checked = true
-                        addNewSet()
+
+                // Heading with the Add button on the right
+                Item {
+                    width:  parent.width
+                    height: Math.max(tileSetsLabel.height, addSetButton.height)
+
+                    QGCLabel {
+                        id:                     tileSetsLabel
+                        anchors.left:           parent.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        text:                   qsTr("Tile Sets")
+                        font.bold:              true
+                    }
+
+                    QGCButton {
+                        id:                     addSetButton
+                        anchors.right:          parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        text:                   qsTr("Add New Set")
+                        onClicked: {
+                            offlineMapView._currentSelection = null
+                            addNewSet()
+                        }
                     }
                 }
-                Repeater {
-                    model: QGroundControl.mapEngineManager.tileSets
-                    delegate: OfflineMapButton {
-                        text:           object.name
-                        size:           object.downloadStatus
-                        tiles:          object.totalTileCount
-                        complete:       object.complete
-                        width:          firstButton.width
-                        height:         ScreenTools.defaultFontPixelHeight * (ScreenTools.isMobile ? 3 : 2)
-                        currentSet:     _currentSelection
-                        tileSet:        object
-                        onClicked: {
-                            offlineMapView._currentSelection = object
-                            checked = true
-                            showInfo()
+                Rectangle { width: parent.width; height: 1; color: qgcPal.text }
+
+                Rectangle {
+                    width:      parent.width
+                    height:     tileSetRows.height
+                    color:      qgcPal.windowShade
+                    radius:     ScreenTools.defaultFontPixelWidth / 2
+                    visible:    QGroundControl.mapEngineManager.tileSets.count > 0
+
+                    Column {
+                        id:                 tileSetRows
+                        anchors.leftMargin:     ScreenTools.defaultFontPixelWidth
+                        anchors.rightMargin:    ScreenTools.defaultFontPixelWidth
+                        anchors.top:        parent.top
+                        anchors.left:       parent.left
+                        anchors.right:      parent.right
+
+                        Repeater {
+                            model: QGroundControl.mapEngineManager.tileSets
+
+                            delegate: Item {
+                                width:  tileSetRows.width
+                                height: Math.max(tileSetRow.height + (ScreenTools.defaultFontPixelHeight * 0.8), ScreenTools.defaultFontPixelHeight * (ScreenTools.isMobile ? 3 : 2))
+
+                                property bool _selected: offlineMapView._currentSelection === object
+
+                                // Divider between rows
+                                Rectangle {
+                                    anchors.top:    parent.top
+                                    width:          parent.width
+                                    height:         1
+                                    color:          Qt.rgba(qgcPal.text.r, qgcPal.text.g, qgcPal.text.b, 0.08)
+                                    visible:        index > 0
+                                }
+
+                                // Selected row: steel tint with a bar on the left
+                                Rectangle {
+                                    anchors.fill:           parent
+                                    anchors.leftMargin:     -ScreenTools.defaultFontPixelWidth
+                                    anchors.rightMargin:    -ScreenTools.defaultFontPixelWidth
+                                    color:                  Qt.rgba(qgcPal.controlHighlight.r, qgcPal.controlHighlight.g, qgcPal.controlHighlight.b, 0.18)
+                                    visible:                _selected
+
+                                    Rectangle {
+                                        width:  ScreenTools.defaultFontPixelWidth / 2
+                                        height: parent.height
+                                        color:  qgcPal.controlHighlight
+                                    }
+                                }
+
+                                RowLayout {
+                                    id:                     tileSetRow
+                                    anchors.left:           parent.left
+                                    anchors.right:          parent.right
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    spacing:                ScreenTools.defaultFontPixelWidth
+
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
+                                        spacing:          0
+
+                                        QGCLabel {
+                                            Layout.fillWidth: true
+                                            text:   object.name
+                                            elide:  Text.ElideRight
+                                        }
+                                        QGCLabel {
+                                            Layout.fillWidth: true
+                                            text:           object.downloadStatus + (object.totalTileCount > 0 ? " · " + object.totalTileCount + qsTr(" tiles") : "")
+                                            font.pointSize: ScreenTools.smallFontPointSize
+                                            opacity:        0.65
+                                            elide:          Text.ElideRight
+                                            visible:        text !== ""
+                                        }
+                                    }
+
+                                    // Green when the set is complete, red when it is not
+                                    Rectangle {
+                                        width:      ScreenTools.defaultFontPixelHeight * 0.5
+                                        height:     width
+                                        radius:     width / 2
+                                        color:      object.complete ? "#31f55b" : "#fc5656"
+                                        visible:    object.downloadStatus.length > 0
+                                    }
+
+                                    QGCColoredImage {
+                                        width:              ScreenTools.defaultFontPixelHeight * 0.8
+                                        height:             width
+                                        sourceSize.height:  height
+                                        source:             "/res/buttonRight.svg"
+                                        mipmap:             true
+                                        fillMode:           Image.PreserveAspectFit
+                                        color:              qgcPal.text
+                                    }
+                                }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: {
+                                        offlineMapView._currentSelection = object
+                                        showInfo()
+                                    }
+                                }
+                            }
                         }
                     }
                 }

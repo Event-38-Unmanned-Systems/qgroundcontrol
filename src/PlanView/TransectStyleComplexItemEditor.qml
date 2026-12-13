@@ -109,7 +109,7 @@ Rectangle {
                 SectionHeader {
                     id:                 cameraHeader
                     Layout.fillWidth:   true
-                    text:               "overlap and altitude"
+                    text:               qsTr("Overlap and altitude")
                 }
 
                 CameraCalcGrid {
@@ -125,7 +125,7 @@ Rectangle {
                 SectionHeader {
                     id:                 transectValuesHeader
                     Layout.fillWidth:   true
-                    text:               "flight path"
+                    text:               qsTr("Flight path")
                 }
 
                 Loader {

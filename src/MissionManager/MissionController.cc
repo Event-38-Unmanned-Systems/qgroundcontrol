@@ -1453,7 +1453,7 @@ void MissionController::_recalcFlightPathSegments(void)
                             _splitSegment = segment;
                             _delayedSplitSegmentUpdate = false;
                             signalSplitSegmentChanged = true;
-                            qDebug() << "Update delayed split segment";
+                            qCDebug(MissionControllerLog) << "Update delayed split segment";
                         }
                         lastFlyThroughVI->setSimpleFlighPathSegment(segment);
                     }
@@ -2278,9 +2278,12 @@ void MissionController::setDirty(bool dirty)
 
 void MissionController::_scanForAdditionalSettings(QmlObjectListModel* visualItems, PlanMasterController* masterController)
 {
-    // First we look for a Landing Patterns which are at the end
-    if (!FixedWingLandingComplexItem::scanForItem(visualItems, _flyView, masterController)) {
-        VTOLLandingComplexItem::scanForItem(visualItems, _flyView, masterController);
+    // First we look for a Landing Patterns which are at the end. Off by default: a rebuilt pattern recalculates
+    // some of its points, so re-uploading it can differ slightly from what was downloaded.
+    if (_planViewSettings->rebuildLandingFromVehicle()->rawValue().toBool()) {
+        if (!FixedWingLandingComplexItem::scanForItem(visualItems, _flyView, masterController)) {
+            VTOLLandingComplexItem::scanForItem(visualItems, _flyView, masterController);
+        }
     }
     // second we look for a takeoff patterns which are at the end
     VTOLTakeoffComplexItem::scanForItem(visualItems, _flyView, masterController);
@@ -2558,7 +2561,7 @@ void MissionController::setCurrentPlanViewSeqNum(int sequenceNumber, bool force)
                                 } else {
                                     // The recalc of flight path segments hasn't happened yet since it is delayed and compressed.
                                     // So we need to register the fact that we need a split segment update and it will happen in the recalc instead.
-                                    qDebug() << "Delayed split";
+                                    qCDebug(MissionControllerLog) << "Delayed split";
                                     _delayedSplitSegmentUpdate = true;
                                 }
                                 break;

@@ -18,7 +18,7 @@
         {
             "id":           18,
             "comment":      "MAV_CMD_NAV_LOITER_TURNS",
-            "description":  "Fly to the position and circle it for the set number of turns, then continue circling until facing the next waypoint. Radius is limited to 255 m (836 ft) and turns to 255; larger values are reduced to the limit. A negative radius means counter-clockwise."
+            "description":  "Fly to the position and circle it for the set number of turns, then continue circling until facing the next waypoint. Radius is limited to 255 m (836 ft) and turns to 255; larger values are reduced to the limit."
         },
         {
             "id":                       22,

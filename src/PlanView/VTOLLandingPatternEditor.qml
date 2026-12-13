@@ -61,6 +61,9 @@ Rectangle {
         Item { width: 1; height: _spacer }
 
 Column {
+    anchors.left:    parent.left
+    anchors.right:   parent.right
+    spacing:         _margin
     visible:         terrainApproachSection.checked
         MouseArea {
             width:  availableWidth
@@ -68,6 +71,7 @@ Column {
             onClicked: {
                 var removeModes = []
                 var updateFunction = function(altMode){ missionItem.landingAltitudeMode = altMode }
+                removeModes.push(QGroundControl.AltitudeModeCalcAboveTerrain)   // The landing pattern only supports relative and terrain frame
                 if (!_missionVehicle.supportsTerrainFrame) {
                     removeModes.push(QGroundControl.AltitudeModeTerrainFrame)
                 }
@@ -89,16 +93,11 @@ Column {
             }
         }
 
-            GridLayout {
-               Item { width: 1; height: _spacer/2 }
-               Item { width: 1; height: _spacer/2 }
-                visible:         missionItem.landingAltitudeMode === QGroundControl.AltitudeModeTerrainFrame
+            StackedField {
                 anchors.left:    parent.left
                 anchors.right:   parent.right
-                columns:         2
-
-                QGCLabel { text: qsTr("Return Altitude") }
-
+                visible:         missionItem.landingAltitudeMode === QGroundControl.AltitudeModeTerrainFrame
+                label:           qsTr("Return Altitude")
                 AltitudeFactTextField {
                     Layout.fillWidth:   true
                     fact:               missionItem.terrainApproach
@@ -122,28 +121,27 @@ Column {
 
             Item { width: 1; height: _spacer }
 
-            GridLayout {
+            ColumnLayout {
                 anchors.left:    parent.left
                 anchors.right:   parent.right
-                columns:         2
+                spacing:         _margin
 
-                QGCLabel { text: qsTr("Altitude") }
-
-                AltitudeFactTextField {
-                    Layout.fillWidth:   true
-                    fact:               missionItem.finalApproachAltitude
-                    altitudeMode:       _altitudeMode
+                StackedField {
+                    label: qsTr("Altitude")
+                    AltitudeFactTextField {
+                        Layout.fillWidth:   true
+                        fact:               missionItem.finalApproachAltitude
+                        altitudeMode:       _altitudeMode
+                    }
                 }
 
-                QGCLabel {
-                    text:       qsTr("Radius")
+                StackedField {
+                    label:      qsTr("Radius")
                     visible:    false
-                }
-
-                FactTextField {
-                    Layout.fillWidth:   true
-                    fact:               missionItem.loiterRadius
-                    visible:            false
+                    FactTextField {
+                        Layout.fillWidth:   true
+                        fact:               missionItem.loiterRadius
+                    }
                 }
             }
 
@@ -181,28 +179,27 @@ Column {
 
             Item { width: 1; height: _spacer }
 
-            GridLayout {
+            ColumnLayout {
                 anchors.left:    parent.left
                 anchors.right:   parent.right
-                columns:         2
+                spacing:         _margin
 
-                QGCLabel { text: qsTr("Altitude") }
-
-                AltitudeFactTextField {
-                    Layout.fillWidth:   true
-                    fact:               missionItem.transitionAlt
-                    altitudeMode:       _altitudeMode
+                StackedField {
+                    label: qsTr("Altitude")
+                    AltitudeFactTextField {
+                        Layout.fillWidth:   true
+                        fact:               missionItem.transitionAlt
+                        altitudeMode:       _altitudeMode
+                    }
                 }
 
-                QGCLabel { text: qsTr("Distance")
-                    visible:            false
-                }
-
-                FactTextField {
-                    Layout.fillWidth:   true
-                    visible:            false
-
-                    fact:               missionItem.transitionDistance
+                StackedField {
+                    label:      qsTr("Distance")
+                    visible:    false
+                    FactTextField {
+                        Layout.fillWidth:   true
+                        fact:               missionItem.transitionDistance
+                    }
                 }
             }
         }
@@ -223,40 +220,40 @@ Column {
 
             Item { width: 1; height: _spacer }
 
-            GridLayout {
+            ColumnLayout {
                 anchors.left:    parent.left
                 anchors.right:   parent.right
-                columns:         2
+                spacing:         _margin
 
-                QGCLabel { text: qsTr("Heading")
-                    visible:            false
+                StackedField {
+                    label:      qsTr("Heading")
+                    visible:    false
+                    FactTextField {
+                        Layout.fillWidth:   true
+                        fact:               missionItem.landingHeading
+                    }
                 }
 
-                FactTextField {
-                    Layout.fillWidth:   true
-                    fact:               missionItem.landingHeading
-                    visible:            false
+                StackedField {
+                    label: qsTr("Altitude")
+                    AltitudeFactTextField {
+                        Layout.fillWidth:   true
+                        fact:               missionItem.landingAltitude
+                        altitudeMode:       _altitudeMode
+                    }
                 }
 
-                QGCLabel { text: qsTr("Altitude") }
-
-                AltitudeFactTextField {
-                    Layout.fillWidth:   true
-                    fact:               missionItem.landingAltitude
-                    altitudeMode:       _altitudeMode
-                }
-
-                QGCLabel { text: qsTr("Landing Dist") }
-
-                FactTextField {
-                    fact:               missionItem.landingDistance
-                    Layout.fillWidth:   true
+                StackedField {
+                    label: qsTr("Landing Dist")
+                    FactTextField {
+                        fact:               missionItem.landingDistance
+                        Layout.fillWidth:   true
+                    }
                 }
 
                 QGCButton {
                     text:               _setToVehicleLocationStr
                     visible:            globals.activeVehicle
-                    Layout.columnSpan:  2
                     onClicked:          missionItem.landingCoordinate = globals.activeVehicle.coordinate
                 }
             }
@@ -378,12 +375,6 @@ Column {
             anchors.right:  parent.right
             spacing:        ScreenTools.defaultFontPixelHeight
             visible:        !landingCoordColumn.visible
-
-            onVisibleChanged: {
-                if (visible) {
-                    console.log(missionItem.landingDistance.rawValue)
-                }
-            }
 
             QGCLabel {
                 Layout.fillWidth:   true

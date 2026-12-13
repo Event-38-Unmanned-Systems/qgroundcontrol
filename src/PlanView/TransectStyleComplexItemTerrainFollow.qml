@@ -46,29 +46,33 @@ ColumnLayout {
         }
     }
 
-    GridLayout {
+    ColumnLayout {
         Layout.fillWidth:   true
-        columnSpacing:      _margin
-        rowSpacing:         _margin
-        columns:            2
+        spacing:            _margin
         enabled:            missionItem.cameraCalc.distanceMode === QGroundControl.AltitudeModeCalcAboveTerrain
 
-        QGCLabel { text: qsTr("Tolerance") }
-        FactTextField {
-            fact:               missionItem.terrainAdjustTolerance
-            Layout.fillWidth:   true
+        StackedField {
+            label: qsTr("Tolerance")
+            FactTextField {
+                fact:               missionItem.terrainAdjustTolerance
+                Layout.fillWidth:   true
+            }
         }
 
-        QGCLabel { text: qsTr("Max Climb Rate") }
-        FactTextField {
-            fact:               missionItem.terrainAdjustMaxClimbRate
-            Layout.fillWidth:   true
+        StackedField {
+            label: qsTr("Max Climb Rate")
+            FactTextField {
+                fact:               missionItem.terrainAdjustMaxClimbRate
+                Layout.fillWidth:   true
+            }
         }
 
-        QGCLabel { text: qsTr("Max Descent Rate") }
-        FactTextField {
-            fact:               missionItem.terrainAdjustMaxDescentRate
-            Layout.fillWidth:   true
+        StackedField {
+            label: qsTr("Max Descent Rate")
+            FactTextField {
+                fact:               missionItem.terrainAdjustMaxDescentRate
+                Layout.fillWidth:   true
+            }
         }
     }
 }

@@ -40,6 +40,8 @@ public:
     Q_PROPERTY(bool             isLoiterItem            READ isLoiterItem                                       NOTIFY isLoiterItemChanged)
     Q_PROPERTY(bool             showLoiterRadius        READ showLoiterRadius                                   NOTIFY showLoiterRadiusChanged)
     Q_PROPERTY(double           loiterRadius            READ loiterRadius           WRITE setRadius             NOTIFY loiterRadiusChanged)
+    Q_PROPERTY(bool             showLoiterDirection     READ showLoiterDirection                                NOTIFY showLoiterRadiusChanged)        ///< Loiter (turns) and loiter to altitude: direction checkbox
+    Q_PROPERTY(bool             loiterClockwise         READ loiterClockwise        WRITE setLoiterClockwise    NOTIFY loiterClockwiseChanged)        ///< Sign of the loiter radius
 
     /// Optional sections
     Q_PROPERTY(QObject*         speedSection            READ speedSection                                       NOTIFY speedSectionChanged)
@@ -76,6 +78,8 @@ public:
     bool            isLoiterItem        (void) const;
     bool            showLoiterRadius    (void) const;
     double          loiterRadius        (void) const;
+    bool            showLoiterDirection (void) const;
+    bool            loiterClockwise     (void) const;
 
     CameraSection*  cameraSection       (void) { return _cameraSection; }
     SpeedSection*   speedSection        (void) { return _speedSection; }
@@ -96,6 +100,7 @@ public:
     void setAzimuth         (double azimuth);
     void setDistance        (double distance);
     void setRadius          (double loiterRadius);
+    void setLoiterClockwise (bool clockwise);
 
     virtual bool load(QTextStream &loadStream);
     virtual bool load(const QJsonObject& json, int sequenceNumber, QString& errorString);
@@ -147,6 +152,7 @@ signals:
     void isLoiterItemChanged        (void);
     void showLoiterRadiusChanged    (void);
     void loiterRadiusChanged        (double loiterRadius);
+    void loiterClockwiseChanged     (void);
 
 private slots:
     void _setDirty                              (void);

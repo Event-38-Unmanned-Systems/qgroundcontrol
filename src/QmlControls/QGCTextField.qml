@@ -60,17 +60,10 @@ TextField {
             property bool showHelp: control.showHelp && control.activeFocus
 
             Rectangle {
-                radius:            ScreenTools.defaultFontPixelWidth
-                anchors.fill:           parent
-                anchors.bottomMargin:   -1
-                color:                  "#44ffffff"
-            }
-
-            Rectangle {
-                radius:            ScreenTools.defaultFontPixelWidth
+                radius:                 ScreenTools.defaultFontPixelWidth
                 anchors.fill:           parent
                 border.width:           enabled ? 1 : 0
-                border.color:           root.activeFocus ? "#47b" : "#999"
+                border.color:           root.activeFocus ? qgcPal.controlHighlight : Qt.rgba(qgcPal.text.r, qgcPal.text.g, qgcPal.text.b, 0.35)
                 color:                  qgcPal.textField
             }
 
@@ -91,7 +84,7 @@ TextField {
                     font.pointSize:     backgroundItem.showHelp ? ScreenTools.smallFontPointSize : ScreenTools.defaultFontPointSize
                     font.family:        ScreenTools.normalFontFamily
                     antialiasing:       true
-                    color:              control.textColor
+                    color:              Qt.rgba(control.textColor.r, control.textColor.g, control.textColor.b, 0.7)
                     visible:            control.showUnits && text !== ""
                 }
 
@@ -101,7 +94,7 @@ TextField {
                     font.pointSize:     ScreenTools.smallFontPointSize
                     font.family:        ScreenTools.normalFontFamily
                     antialiasing:       true
-                    color:              control.textColor
+                    color:              Qt.rgba(control.textColor.r, control.textColor.g, control.textColor.b, 0.7)
                     visible:            control.showUnits && text !== ""
                 }
 

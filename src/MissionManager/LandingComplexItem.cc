@@ -73,16 +73,14 @@ void LandingComplexItem::_init(void)
         stopTakingPhotos()->setRawValue(false);
     }
 
-    if (_missionController->surveyAltitudeMode() == QGroundControlQmlGlobal::AltitudeModeTerrainFrame || _missionController->globalAltitudeMode() == QGroundControlQmlGlobal::AltitudeModeTerrainFrame ){
+    // New items take their default altitude frame from the Mission Start altitude mode
+    if (_missionController->globalAltitudeMode() == QGroundControlQmlGlobal::AltitudeModeTerrainFrame) {
             setLandingAltitudeMode(QGroundControlQmlGlobal::AltitudeModeTerrainFrame);
             _entryAltitudeMode = QGroundControlQmlGlobal::AltitudeModeTerrainFrame;
     }
     _updateTerrainTimer.setInterval(1000);
 
-    if (_missionController->surveyAltitude() > terrainApproach()->rawMin().toDouble()){
-        terrainApproach()->setRawValue(_missionController->surveyAltitude());
-    }
-    else terrainApproach()->setRawValue(terrainApproach()->rawDefaultValue());
+    terrainApproach()->setRawValue(terrainApproach()->rawDefaultValue());
 
     connect(landingDistance(),          &Fact::valueChanged,                                this, &LandingComplexItem::_recalcFromHeadingAndDistanceChange);
     connect(landingHeading(),           &Fact::valueChanged,                                this, &LandingComplexItem::_recalcFromHeadingAndDistanceChange);
@@ -141,7 +139,9 @@ void LandingComplexItem::_init(void)
     connect(this,                       &LandingComplexItem::landingAltitudeModeChanged,    this, &LandingComplexItem::_updateFlightPathSegmentsSignal);
     connect(_missionController,         &MissionController::surveyAltitudeModeChanged,     this, &LandingComplexItem::_recalcFromCoordinateChange);
     connect(terrainApproach(),          &Fact::valueChanged,                                this, &LandingComplexItem::recalcFlightPath);
-    connect(this, &LandingComplexItem::terrainAltitudeChanged2,                       this, &LandingComplexItem::recalcFlightPath);
+    // A new loiter terrain height only changes the entry altitude, so update the mission line into the pattern in
+    // place. A full rebuild of every mission line here ran on every move and made all lines disappear while dragging.
+    connect(this, &LandingComplexItem::terrainAltitudeChanged2,                       this, [this]() { emit amslEntryAltChanged(amslEntryAlt()); });
 
     connect(finalApproachAltitude(),    &Fact::valueChanged,                                this, &LandingComplexItem::_updateFinalApproachCoodinateAltitudeFromFact);
     connect(landingAltitude(),          &Fact::valueChanged,                                this, &LandingComplexItem::_updateLandingCoodinateAltitudeFromFact);
@@ -437,10 +437,14 @@ void LandingComplexItem::_recalcFromCoordinateChange(void)
 
 int LandingComplexItem::lastSequenceNumber(void) const
 {
-    // Fixed items are:
-    //  land start, loiter, land, transition, camera off
+    // Must match appendMissionItems. Fixed items are:
+    //  land start, stop photos, loiter/final approach, transition, land
+    // Terrain frame adds the return altitude waypoint
 
-    return _sequenceNumber + 4 ;
+    if (_landingAltMode == QGroundControlQmlGlobal::AltitudeModeTerrainFrame) {
+        return _sequenceNumber + 5;
+    }
+    return _sequenceNumber + 4;
 }
 
 void LandingComplexItem::appendMissionItems(QList<MissionItem*>& items, QObject* missionItemParent)
@@ -490,6 +494,7 @@ if (_landingAltMode != altMode) {
     _entryAltitudeMode = altMode;
     emit _missionController->_recalcFlightPathSegmentsSignal();
     emit landingAltitudeModeChanged();
+    emit lastSequenceNumberChanged(lastSequenceNumber());   // Terrain frame adds the return altitude waypoint
 }
 }
 
@@ -588,57 +593,64 @@ MissionItem* LandingComplexItem::_createFinalApproachItem(int seqNum, QObject* p
     }
 }
 
+// Parameters the pattern sends as NaN can come back from the vehicle as 0
+static bool _isNaNOrZero(double value)
+{
+    return qIsNaN(value) || value == 0;
+}
+
 bool LandingComplexItem::_scanForItem(QmlObjectListModel* visualItems, bool flyView, PlanMasterController* masterController, IsLandItemFunc isLandItemFunc, CreateItemFunc createItemFunc)
 {
-    qCDebug(LandingComplexItemLog) << "VTOLLandingComplexItem::scanForItem count" << visualItems->count();
+    qCDebug(LandingComplexItemLog) << "LandingComplexItem::scanForItem count" << visualItems->count();
 
-    if (visualItems->count() < 3) {
-        return false;
-    }
-
-    // A valid landing pattern is comprised of the follow commands in this order at the end of the item list:
+    // A valid landing pattern is comprised of the following commands in this order at the end of the item list.
+    // This must match appendMissionItems:
     //  MAV_CMD_DO_LAND_START - required
-    //  Stop taking photos sequence - optional
-    //  Stop taking video sequence - optional
-    //  MAV_CMD_NAV_LOITER_TO_ALT or MAV_CMD_NAV_WAYPOINT
+    //  MAV_CMD_DO_SET_CAM_TRIGG_DIST 0 (stop taking photos) - required
+    //  MAV_CMD_VIDEO_STOP_CAPTURE (stop taking video) - optional
+    //  MAV_CMD_NAV_WAYPOINT in MAV_FRAME_GLOBAL_TERRAIN_ALT (terrain frame return altitude) - optional
+    //  MAV_CMD_NAV_LOITER_TO_ALT or MAV_CMD_NAV_WAYPOINT (final approach)
+    //  MAV_CMD_NAV_WAYPOINT (transition)
     //  MAV_CMD_NAV_LAND or MAV_CMD_NAV_VTOL_LAND
 
-    // Start looking for the commands in reverse order from the end of the list
+    auto missionItemAt = [visualItems](int index) -> MissionItem* {
+        if (index < 0 || index > visualItems->count() - 1) {
+            return nullptr;
+        }
+        SimpleMissionItem* item = visualItems->value<SimpleMissionItem*>(index);
+        return item ? &item->missionItem() : nullptr;
+    };
 
+    // Start looking for the commands in reverse order from the end of the list
     int scanIndex = visualItems->count() - 1;
 
-    if (scanIndex < 0 || scanIndex > visualItems->count() - 1) {
+    MissionItem* missionItemLand = missionItemAt(scanIndex--);
+    if (!missionItemLand || !isLandItemFunc(*missionItemLand)) {
         return false;
     }
-    SimpleMissionItem* item = visualItems->value<SimpleMissionItem*>(scanIndex--);
-    if (!item) {
-        return false;
-    }
-    MissionItem& missionItemLand = item->missionItem();
-    if (!isLandItemFunc(missionItemLand)) {
-        return false;
-    }
-    MAV_FRAME landPointFrame = missionItemLand.frame();
+    MAV_FRAME landPointFrame = missionItemLand->frame();
 
-    if (scanIndex < 0 || scanIndex > visualItems->count() - 1) {
+    MissionItem* missionItemTransition = missionItemAt(scanIndex--);
+    if (!missionItemTransition || missionItemTransition->command() != MAV_CMD_NAV_WAYPOINT || missionItemTransition->frame() != landPointFrame ||
+            missionItemTransition->param1() != 0 || missionItemTransition->param2() != 0 || missionItemTransition->param3() != 0 ||
+            !_isNaNOrZero(missionItemTransition->param4())) {
         return false;
     }
-    item = visualItems->value<SimpleMissionItem*>(scanIndex);
-    if (!item) {
+
+    MissionItem* missionItemFinalApproach = missionItemAt(scanIndex--);
+    if (!missionItemFinalApproach || missionItemFinalApproach->frame() != landPointFrame) {
         return false;
     }
     bool useLoiterToAlt = true;
-    MissionItem& missionItemFinalApproach = item->missionItem();
-    if (missionItemFinalApproach.command() == MAV_CMD_NAV_LOITER_TO_ALT) {
-        if (missionItemFinalApproach.frame() != landPointFrame ||
-                missionItemFinalApproach.param1() != 1.0 || missionItemFinalApproach.param3() != 0 || missionItemFinalApproach.param4() != 1.0) {
+    if (missionItemFinalApproach->command() == MAV_CMD_NAV_LOITER_TO_ALT) {
+        // Heading required and exit crosstrack are sent as 1, but may not be stored by the vehicle
+        if ((missionItemFinalApproach->param1() != 0 && missionItemFinalApproach->param1() != 1) || missionItemFinalApproach->param3() != 0 ||
+                (missionItemFinalApproach->param4() != 0 && missionItemFinalApproach->param4() != 1)) {
             return false;
         }
-    } else if (missionItemFinalApproach.command() == MAV_CMD_NAV_WAYPOINT) {
-        if (missionItemFinalApproach.frame() != landPointFrame ||
-                missionItemFinalApproach.param1() != 0 || missionItemFinalApproach.param2() != 0 || missionItemFinalApproach.param3() != 0 ||
-                !qIsNaN(missionItemFinalApproach.param4()) ||
-                qIsNaN(missionItemFinalApproach.param5()) || qIsNaN(missionItemFinalApproach.param6()) || qIsNaN(missionItemFinalApproach.param6())) {
+    } else if (missionItemFinalApproach->command() == MAV_CMD_NAV_WAYPOINT) {
+        if (missionItemFinalApproach->param1() != 0 || missionItemFinalApproach->param2() != 0 || missionItemFinalApproach->param3() != 0 ||
+                !_isNaNOrZero(missionItemFinalApproach->param4())) {
             return false;
         }
         useLoiterToAlt = false;
@@ -646,79 +658,92 @@ bool LandingComplexItem::_scanForItem(QmlObjectListModel* visualItems, bool flyV
         return false;
     }
 
-    scanIndex -= CameraSection::stopTakingVideoCommandCount();
+    // Optional terrain frame return altitude waypoint, at the final approach position
+    bool terrainFrame = false;
+    double terrainApproachAlt = 0;
+    MissionItem* missionItemTerrain = missionItemAt(scanIndex);
+    if (missionItemTerrain && missionItemTerrain->command() == MAV_CMD_NAV_WAYPOINT && missionItemTerrain->frame() == MAV_FRAME_GLOBAL_TERRAIN_ALT &&
+            missionItemTerrain->param1() == 0 && missionItemTerrain->param2() == 0 && missionItemTerrain->param3() == 0 &&
+            _isNaNOrZero(missionItemTerrain->param4()) &&
+            QGC::fuzzyCompare(missionItemTerrain->param5(), missionItemFinalApproach->param5()) &&
+            QGC::fuzzyCompare(missionItemTerrain->param6(), missionItemFinalApproach->param6())) {
+        terrainFrame = true;
+        terrainApproachAlt = missionItemTerrain->param7();
+        scanIndex--;
+    }
+
     bool stopTakingVideo = CameraSection::scanStopTakingVideo(visualItems, scanIndex, false /* removeScannedItems */);
-    if (!stopTakingVideo) {
-        scanIndex += CameraSection::stopTakingVideoCommandCount();
-    }
-
-    scanIndex -= CameraSection::stopTakingPhotosCommandCount();
-    bool stopTakingPhotos = CameraSection::scanStopTakingPhotos(visualItems, scanIndex, false /* removeScannedItems */);
-    if (!stopTakingPhotos) {
-        scanIndex += CameraSection::stopTakingPhotosCommandCount();
-    }
-
-    scanIndex--;
-    if (scanIndex < 0 || scanIndex > visualItems->count() - 1) {
-        return false;
-    }
-    item = visualItems->value<SimpleMissionItem*>(scanIndex);
-    if (!item) {
-        return false;
-    }
-    MissionItem& missionItemDoLandStart = item->missionItem();
-    if (missionItemDoLandStart.command() != MAV_CMD_DO_LAND_START ||
-            missionItemDoLandStart.frame() != MAV_FRAME_MISSION ||
-            missionItemDoLandStart.param1() != 0 || missionItemDoLandStart.param2() != 0 || missionItemDoLandStart.param3() != 0 || missionItemDoLandStart.param4() != 0 ||
-            missionItemDoLandStart.param5() != 0 || missionItemDoLandStart.param6() != 0 || missionItemDoLandStart.param7() != 0) {
-        return false;
-    }
-
-    // We made it this far so we do have a Fixed Wing Landing Pattern item at the end of the mission.
-    // Since we have scanned it we need to remove the items for it fromt the list
-    int deleteCount = 3;
-    if (stopTakingPhotos) {
-        deleteCount += CameraSection::stopTakingPhotosCommandCount();
-    }
     if (stopTakingVideo) {
-        deleteCount += CameraSection::stopTakingVideoCommandCount();
-    }
-    int firstItem = visualItems->count() - deleteCount;
-    while (deleteCount--) {
-        visualItems->removeAt(firstItem)->deleteLater();
+        scanIndex--;
     }
 
-    // Now stuff all the scanned information into the item
+    // Stop taking photos is always sent, as the single trigger distance 0 item (see CameraSection::appendStopTakingPhotos)
+    MissionItem* missionItemStopPhotos = missionItemAt(scanIndex--);
+    if (!missionItemStopPhotos || missionItemStopPhotos->command() != MAV_CMD_DO_SET_CAM_TRIGG_DIST || missionItemStopPhotos->param1() != 0) {
+        return false;
+    }
+
+    // DO_LAND_START is sent with the final approach position, so its frame and position aren't checked
+    MissionItem* missionItemDoLandStart = missionItemAt(scanIndex);
+    if (!missionItemDoLandStart || missionItemDoLandStart->command() != MAV_CMD_DO_LAND_START ||
+            missionItemDoLandStart->param1() != 0 || missionItemDoLandStart->param2() != 0 || missionItemDoLandStart->param3() != 0 || missionItemDoLandStart->param4() != 0) {
+        return false;
+    }
+    int firstItem = scanIndex;
+
+    // We made it this far so we do have a landing pattern at the end of the mission. Stuff all the scanned
+    // information into the item, then remove the scanned items from the list.
 
     LandingComplexItem* complexItem = createItemFunc(masterController, flyView);
 
     complexItem->_ignoreRecalcSignals = true;
+    complexItem->_loading = true;   // Facts are set one at a time below, see _recalcFromCoordinateChange
 
     complexItem->_altitudesAreRelative = landPointFrame == MAV_FRAME_GLOBAL_RELATIVE_ALT;
-    complexItem->setFinalApproachCoordinate(QGeoCoordinate(missionItemFinalApproach.param5(), missionItemFinalApproach.param6()));
-    complexItem->finalApproachAltitude()->setRawValue(missionItemFinalApproach.param7());
+    complexItem->setFinalApproachCoordinate(QGeoCoordinate(missionItemFinalApproach->param5(), missionItemFinalApproach->param6()));
+    complexItem->finalApproachAltitude()->setRawValue(missionItemFinalApproach->param7());
     complexItem->useLoiterToAlt()->setRawValue(useLoiterToAlt);
 
     if (useLoiterToAlt) {
-        complexItem->loiterRadius()->setRawValue(qAbs(missionItemFinalApproach.param2()));
-        complexItem->loiterClockwise()->setRawValue(missionItemFinalApproach.param2() > 0);
+        complexItem->loiterRadius()->setRawValue(qAbs(missionItemFinalApproach->param2()));
+        complexItem->loiterClockwise()->setRawValue(missionItemFinalApproach->param2() > 0);
     }
 
-    complexItem->_landingCoordinate.setLatitude(missionItemLand.param5());
-    complexItem->_landingCoordinate.setLongitude(missionItemLand.param6());
-    complexItem->landingAltitude()->setRawValue(missionItemLand.param7());
+    QGeoCoordinate landingCoordinate(missionItemLand->param5(), missionItemLand->param6());
+    complexItem->_landingCoordinate.setLatitude(landingCoordinate.latitude());
+    complexItem->_landingCoordinate.setLongitude(landingCoordinate.longitude());
+    complexItem->landingAltitude()->setRawValue(missionItemLand->param7());
 
-    complexItem->stopTakingPhotos()->setRawValue(stopTakingPhotos);
+    // The transition point is placed from the transition distance, so keep the downloaded distance
+    QGeoCoordinate transitionCoordinate(missionItemTransition->param5(), missionItemTransition->param6());
+    complexItem->transitionDistance()->setRawValue(landingCoordinate.distanceTo(transitionCoordinate));
+    complexItem->transitionAlt()->setRawValue(missionItemTransition->param7());
+
+    complexItem->setLandingAltitudeMode(terrainFrame ? QGroundControlQmlGlobal::AltitudeModeTerrainFrame : QGroundControlQmlGlobal::AltitudeModeRelative);
+    if (terrainFrame) {
+        complexItem->terrainApproach()->setRawValue(terrainApproachAlt);
+    }
+
+    complexItem->stopTakingPhotos()->setRawValue(true);
     complexItem->stopTakingVideo()->setRawValue(stopTakingVideo);
 
     complexItem->_landingCoordSet = true;
 
+    complexItem->_loading = false;
     complexItem->_ignoreRecalcSignals = false;
 
+    complexItem->_updateTerrainAltitude2();
     complexItem->_recalcFromCoordinateChange();
     complexItem->setDirty(false);
 
+    while (visualItems->count() > firstItem) {
+        visualItems->removeAt(firstItem)->deleteLater();
+    }
     visualItems->append(complexItem);
+
+    if (!flyView) {
+        qgcApp()->showAppMessage(tr("Landing pattern rebuilt from the downloaded mission. Check it before uploading."));
+    }
 
     return true;
 }
@@ -758,8 +783,7 @@ void LandingComplexItem::setSequenceNumber(int sequenceNumber)
 double LandingComplexItem::amslEntryAlt(void) const
 {
     if (_landingAltMode == QGroundControlQmlGlobal::AltitudeModeTerrainFrame){
-        qDebug() << "terralt at loit 1 = " << (double)(_terrainAltitude2);
-        if (_terrainAltitude2 == NAN){
+        if (qIsNaN(_terrainAltitude2)) {   // "== NAN" is never true
             return terrainApproach()->rawValue().toDouble() + (_altitudesAreRelative ? _missionController->plannedHomePosition().altitude() : 0);
         }
         return terrainApproach()->rawValue().toDouble() + _terrainAltitude2;
@@ -1021,7 +1045,7 @@ void LandingComplexItem::_terrainDataReceived2(bool success, QList<double> heigh
 {
     _terrainAltitude2 = success ? heights[0] : qQNaN();
     emit terrainAltitudeChanged2(_terrainAltitude2);
-    qDebug() << "terralt at loit= " << (int)(_terrainAltitude2);
+    qCDebug(LandingComplexItemLog) << "Terrain altitude at final approach" << _terrainAltitude2;
     _currentTerrainAtCoordinateQuery = nullptr;
     emit _updateFlightPathSegmentsSignal();
 }

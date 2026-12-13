@@ -45,8 +45,10 @@ FocusScope {
             }
 
             QGCLabel {
-                id:                 label
-                Layout.fillWidth:   true
+                id:                     label
+                Layout.fillWidth:       true
+                color:                  qgcPal.text
+                font.bold:              true
 
                 QGCColoredImage {
                     id:                     image
@@ -55,7 +57,7 @@ FocusScope {
                     width:                  label.height / 2
                     height:                 width
                     source:                 "/qmlimages/arrow-down.png"
-                    color:                  qgcPal.text
+                    color:                  label.color
                     visible:                !_root.checked
                 }
             }
@@ -63,7 +65,7 @@ FocusScope {
             Rectangle {
                 Layout.fillWidth:   true
                 height:             1
-                color:              qgcPal.text
+                color:              label.color     // Line matches the heading
             }
         }
     }

@@ -16,28 +16,32 @@ import QGroundControl.Controls      1.0
 import QGroundControl.ScreenTools   1.0
 import QGroundControl.Palette       1.0
 
-GridLayout {
-    columns:        2
-    rowSpacing:     _rowSpacing
-    columnSpacing:  _colSpacing
+ColumnLayout {
+    spacing: 0
 
     function saveSettings() {
         subEditConfig.host = hostField.text
         subEditConfig.port = parseInt(portField.text)
     }
 
-    QGCLabel { text: qsTr("Server Address") }
-    QGCTextField {
-        id:                     hostField
-        Layout.preferredWidth:  _secondColumnWidth
-        text:                   subEditConfig.host
+    SettingsRow {
+        label: qsTr("Server Address")
+
+        QGCTextField {
+            id:                 hostField
+            Layout.fillWidth:   true
+            text:               subEditConfig.host
+        }
     }
 
-    QGCLabel { text: qsTr("Port") }
-    QGCTextField {
-        id:                     portField
-        Layout.preferredWidth:  _secondColumnWidth
-        text:                   subEditConfig.port.toString()
-        inputMethodHints:       Qt.ImhFormattedNumbersOnly
+    SettingsRow {
+        label: qsTr("Port")
+
+        QGCTextField {
+            id:                 portField
+            Layout.fillWidth:   true
+            text:               subEditConfig.port.toString()
+            inputMethodHints:   Qt.ImhFormattedNumbersOnly
+        }
     }
 }

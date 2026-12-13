@@ -176,7 +176,8 @@ QGCViewDialog {
                     model:  fact.bitmaskStrings
 
                     delegate : QGCCheckBox {
-                        text : modelData
+                        text :          modelData
+                        switchStyle:    false   // Bitmask: several options can be picked
                         checked : fact.value & fact.bitmaskValues[index]
 
                         onClicked: {

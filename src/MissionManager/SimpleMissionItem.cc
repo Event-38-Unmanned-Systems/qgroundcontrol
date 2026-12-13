@@ -177,6 +177,7 @@ void SimpleMissionItem::_connectSignals(void)
     // For NAV_LOITER_X commands, they must emit a radiusChanged signal
     connect(&_missionItem._param2Fact,          &Fact::valueChanged,                        this, &SimpleMissionItem::_possibleRadiusChanged);
     connect(&_missionItem._param3Fact,          &Fact::valueChanged,                        this, &SimpleMissionItem::_possibleRadiusChanged);
+    connect(&_missionItem._commandFact,         &Fact::valueChanged,                        this, &SimpleMissionItem::_possibleRadiusChanged); // radius moves between param 2 and 3
     
     // Exit coordinate is the same as entrance coordinate
     connect(this,                               &SimpleMissionItem::coordinateChanged,      this, &SimpleMissionItem::exitCoordinateChanged);
@@ -572,6 +573,31 @@ double SimpleMissionItem::loiterRadius() const
         return command() == MAV_CMD_NAV_LOITER_TO_ALT ? missionItem().param2() : missionItem().param3();
     } else {
         return qQNaN();
+    }
+}
+
+// The loiter direction is the sign of the radius (negative = counter-clockwise). Only offered for Loiter (turns) and
+// loiter to altitude: Loiter (time) follows WP_LOITER_RAD.
+bool SimpleMissionItem::showLoiterDirection() const
+{
+    return showLoiterRadius() && (command() == MAV_CMD_NAV_LOITER_TURNS || command() == MAV_CMD_NAV_LOITER_TO_ALT);
+}
+
+bool SimpleMissionItem::loiterClockwise() const
+{
+    return !(loiterRadius() < 0);
+}
+
+void SimpleMissionItem::setLoiterClockwise(bool clockwise)
+{
+    const double radius = loiterRadius();
+    if (qIsNaN(radius) || radius == 0) {
+        // A radius of 0 (use WP_LOITER_RAD) has no sign to hold the direction
+        return;
+    }
+    const double newRadius = clockwise ? qAbs(radius) : -qAbs(radius);
+    if (newRadius != radius) {
+        setRadius(newRadius);
     }
 }
 
@@ -1136,5 +1162,6 @@ void SimpleMissionItem::_possibleRadiusChanged(void)
 {
     if (isLoiterItem()) {
         emit loiterRadiusChanged(loiterRadius());
+        emit loiterClockwiseChanged();
     }
 }

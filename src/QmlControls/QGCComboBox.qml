@@ -36,7 +36,9 @@ T.ComboBox {
 
     property var    _qgcPal:            QGCPalette { colorGroupEnabled: enabled }
     property real   _largestTextWidth:  0
-    property real   _popupWidth:        sizeToContents ? _largestTextWidth + itemDelegateMetrics.leftPadding + itemDelegateMetrics.rightPadding : control.width
+    property real   _checkWidth:        ScreenTools.defaultFontPixelWidth * 3   // Room for the check mark on the current item
+    property real   _popupWidth:        sizeToContents ? _largestTextWidth + itemDelegateMetrics.leftPadding + itemDelegateMetrics.rightPadding + _checkWidth : control.width
+    property color  _borderColor:       Qt.rgba(_qgcPal.text.r, _qgcPal.text.g, _qgcPal.text.b, 0.35)
     property bool   _onCompleted:       false
 
     TextMetrics {
@@ -82,16 +84,32 @@ T.ComboBox {
             text:           _text
         }
 
+        rightPadding:   _checkWidth
+
         contentItem: Text {
             text:                   _text
             font:                   control.font
-            color:                  control.currentIndex === index ? _qgcPal.buttonHighlightText : _qgcPal.buttonText
+            color:                  _qgcPal.text
             verticalAlignment:      Text.AlignVCenter
         }
 
         background: Rectangle {
-            radius:            ScreenTools.defaultFontPixelWidth
-            color:                  control.currentIndex === index ? _qgcPal.button : _qgcPal.button
+            color:  highlighted ? Qt.rgba(_qgcPal.text.r, _qgcPal.text.g, _qgcPal.text.b, 0.08) : "transparent"
+
+            // Check mark on the current item
+            QGCColoredImage {
+                anchors.right:          parent.right
+                anchors.rightMargin:    ScreenTools.defaultFontPixelWidth
+                anchors.verticalCenter: parent.verticalCenter
+                height:                 ScreenTools.defaultFontPixelHeight * 0.8
+                width:                  height
+                source:                 "/qmlimages/checkbox-check.svg"
+                color:                  _qgcPal.controlHighlight
+                visible:                control.currentIndex === index
+                mipmap:                 true
+                fillMode:               Image.PreserveAspectFit
+                sourceSize.height:      height
+            }
         }
 
         highlighted:                control.highlightedIndex === index
@@ -104,7 +122,8 @@ T.ComboBox {
         height:                 ScreenTools.defaultFontPixelWidth
         width:                  height
         source:                 "/qmlimages/arrow-down.png"
-        color:                  _qgcPal.text
+        color:                  Qt.rgba(_qgcPal.text.r, _qgcPal.text.g, _qgcPal.text.b, 0.7)
+        rotation:               control.popup.visible ? 180 : 0
     }
 
     // The label of the button
@@ -127,11 +146,12 @@ T.ComboBox {
         implicitWidth:  ScreenTools.implicitComboBoxWidth
         implicitHeight: ScreenTools.implicitComboBoxHeight
         color:          _qgcPal.window
-        border.color:   _qgcPal.text
+        border.color:   control.popup.visible || control.activeFocus ? _qgcPal.controlHighlight : _borderColor
+        border.width:   1
     }
 
     popup: T.Popup {
-        y:              control.height
+        y:              control.height + 2
         width:          _popupWidth
         height:         Math.min(contentItem.implicitHeight, control.Window.height - topMargin - bottomMargin)
         topMargin:      6
@@ -150,15 +170,15 @@ T.ComboBox {
                 width:          parent.width
                 height:         parent.height
                 color:          "transparent"
-                border.color:   _qgcPal.text
+                border.color:   _borderColor
             }
 
             T.ScrollIndicator.vertical: ScrollIndicator { }
         }
 
         background: Rectangle {
-            radius:            ScreenTools.defaultFontPixelWidth
-            color: _qgcPal.button
+            radius: ScreenTools.defaultFontPixelWidth
+            color:  _qgcPal.window
         }
     }
 }

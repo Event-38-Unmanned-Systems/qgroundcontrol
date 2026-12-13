@@ -60,6 +60,22 @@
     "default":      false
 },
 {
+    "name":             "flightPathTrailMinutes",
+    "shortDesc":        "Length of the flight path trail drawn behind the vehicle",
+    "longDesc":         "Only the last part of the flight is drawn behind the vehicle on the Fly View map. 0 keeps the whole flight.",
+    "type":             "double",
+    "units":            "min",
+    "default":          2,
+    "min":              0,
+    "decimalPlaces":    1
+},
+{
+    "name":             "showPhotoMarkers",
+    "shortDesc":        "Show a dot on the Fly View map for each photo taken",
+    "type":             "bool",
+    "default":          true
+},
+{
     "name":             "maxGoToLocationDistance",
     "shortDesc": "Maximum distance allowed for Go To Location.",
     "type":             "double",

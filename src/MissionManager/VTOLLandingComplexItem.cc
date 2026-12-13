@@ -134,9 +134,10 @@ void VTOLLandingComplexItem::_calcGlideSlope(void)
 
 bool VTOLLandingComplexItem::_isValidLandItem(const MissionItem& missionItem)
 {
-    if (missionItem.command() != MAV_CMD_NAV_LAND ||
+    // The pattern sends MAV_CMD_NAV_VTOL_LAND (see _createLandItem). Yaw is sent as NaN but can come back from the vehicle as 0.
+    if (missionItem.command() != MAV_CMD_NAV_VTOL_LAND ||
             !(missionItem.frame() == MAV_FRAME_GLOBAL_RELATIVE_ALT || missionItem.frame() == MAV_FRAME_GLOBAL) ||
-            missionItem.param1() != 0 || missionItem.param2() != 0 || missionItem.param3() != 0 || !qIsNaN(missionItem.param4())) {
+            missionItem.param1() != 0 || missionItem.param2() != 0 || missionItem.param3() != 0 || !(qIsNaN(missionItem.param4()) || missionItem.param4() == 0)) {
         return false;
     } else {
         return true;
@@ -181,7 +182,9 @@ void VTOLLandingComplexItem::_updateFlightPathSegmentsDontCallDirectly(void)
         emit terrainCollisionChanged(true);
     }
 
+    // Update the mission line into the landing pattern in place (end point and altitude), like the fixed-wing landing,
+    // instead of rebuilding every mission line on each move, which made all the lines disappear while dragging
     emit coordinateChanged(coordinate());
-    _missionController->_recalcFlightPathSegmentsSignal();
+    emit amslEntryAltChanged(amslEntryAlt());
     _masterController->missionController()->recalcTerrainProfile();
 }

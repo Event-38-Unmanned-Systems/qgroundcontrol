@@ -15,53 +15,19 @@ import QGroundControl.ScreenTools   1.0
 import QGroundControl.Controls      1.0
 import QGroundControl.Vehicle       1.0
 
-/// Marker for displaying a camera trigger on the map
+/// Marker for displaying a camera trigger on the map: a small white dot with a dark rim
 MapQuickItem {
     anchorPoint.x:  sourceItem.width / 2
     anchorPoint.y:  sourceItem.height / 2
 
     sourceItem: Rectangle {
-        width:      _radius * 2
-        height:     _radius * 2
-        radius:     _radius
-        color:      "#00ec01"
-        opacity:    0.7
+        width:          _radius * 2
+        height:         _radius * 2
+        radius:         _radius
+        color:          "white"
+        border.color:   Qt.rgba(0, 0, 0, 0.6)
+        border.width:   1
 
-        readonly property real _radius: ScreenTools.defaultFontPixelHeight * 0.6
-
-        // Bigger rectangle of camera icon
-        Rectangle {
-            id:                       cameraIconFrameRectangle
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.verticalCenter:   parent.verticalCenter
-            height:                   width * 0.6
-            width:                    parent.width * 0.6
-            color:                    qgcPal.window
-            radius:                   4
-
-            // Little rectangle on top indicating viewfinder
-            Rectangle {
-                id:                       cameraIconViewFinderRectangle
-                anchors.horizontalCenter: cameraIconFrameRectangle.horizontalCenter
-                anchors.bottom:           cameraIconFrameRectangle.top
-                width:                    cameraIconFrameRectangle.width * 0.5
-                height:                   cameraIconFrameRectangle.height * 0.3
-                color:                    qgcPal.window
-                radius:                   2
-            }
-        }
-
-        // Circunference indicating the lens
-        Rectangle {
-            id:                      cameraIconLens
-            anchors.centerIn:        cameraIconFrameRectangle
-            height:                  width
-            width:                   cameraIconFrameRectangle.height * 0.9
-            color:                   "transparent"
-            border.color:            "black"
-            opacity:                 0.9
-            border.width:            2
-            radius:                  width * 0.5
-        }
+        readonly property real _radius: Math.max(3, ScreenTools.defaultFontPixelHeight * 0.2)
     }
 }

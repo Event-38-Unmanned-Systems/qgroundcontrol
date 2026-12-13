@@ -29,15 +29,49 @@ ComboBox {
     property bool   _flashChecked
     property string _flashText
     property bool   _showFlash:     false
+    property color  _borderColor:   Qt.rgba(_controlQGCPal.text.r, _controlQGCPal.text.g, _controlQGCPal.text.b, 0.35)
 
-    Component.onCompleted: indicator.color = Qt.binding(function() { return _controlQGCPal.text })
+    // Styled to match QGCComboBox
+    indicator: QGCColoredImage {
+        x:                      control.width - width - control.padding
+        anchors.verticalCenter: parent.verticalCenter
+        height:                 ScreenTools.defaultFontPixelWidth
+        width:                  height
+        source:                 "/qmlimages/arrow-down.png"
+        color:                  Qt.rgba(_controlQGCPal.text.r, _controlQGCPal.text.g, _controlQGCPal.text.b, 0.7)
+        rotation:               control.popup.visible ? 180 : 0
+    }
 
     background: Rectangle {
         implicitWidth:                  ScreenTools.implicitComboBoxWidth
         implicitHeight:                 ScreenTools.implicitComboBoxHeight
+        radius:                         ScreenTools.defaultFontPixelWidth
         color:                          _controlQGCPal.window
         border.width:                   enabled ? 1 : 0
-        border.color:                   "#999"
+        border.color:                   control.popup.visible || control.activeFocus ? _controlQGCPal.controlHighlight : _borderColor
+    }
+
+    popup: Popup {
+        y:              control.height + 2
+        width:          control.width
+        implicitHeight: contentItem.implicitHeight
+        padding:        1
+
+        contentItem: ListView {
+            clip:                   true
+            implicitHeight:         contentHeight
+            model:                  control.popup.visible ? control.delegateModel : null
+            currentIndex:           control.highlightedIndex
+            highlightMoveDuration:  0
+
+            ScrollIndicator.vertical: ScrollIndicator { }
+        }
+
+        background: Rectangle {
+            radius:         ScreenTools.defaultFontPixelWidth
+            color:          _controlQGCPal.window
+            border.color:   _borderColor
+        }
     }
 
     /*! Adding the Combobox list item to the theme.  */
@@ -63,19 +97,21 @@ ComboBox {
         contentItem: RowLayout {
             spacing: ScreenTools.defaultFontPixelWidth
 
+            // Tick box drawn like QGCCheckBox's checkbox style
             Rectangle {
                 height:         ScreenTools.defaultFontPixelHeight
                 width:          height
-                border.color:   _itemQGCPal.buttonText
-                border.width:   1
-                color:          _itemQGCPal.button
+                radius:         Math.round(height / 5)
+                border.color:   checked ? _itemQGCPal.controlHighlight : Qt.rgba(_itemQGCPal.text.r, _itemQGCPal.text.g, _itemQGCPal.text.b, 0.6)
+                border.width:   1.5
+                color:          checked ? _itemQGCPal.controlHighlight : "transparent"
 
                 QGCColoredImage {
                     anchors.centerIn:   parent
-                    width:              parent.width * 0.75
+                    width:              parent.width * 0.7
                     height:             width
                     source:             "/qmlimages/checkbox-check.svg"
-                    color:              _itemQGCPal.buttonText
+                    color:              "white"
                     mipmap:             true
                     fillMode:           Image.PreserveAspectFit
                     sourceSize.height:  height
@@ -85,13 +121,13 @@ ComboBox {
 
             Text {
                 text:   modelData.text
-                color:  _itemQGCPal.buttonText
+                color:  _itemQGCPal.text
             }
 
         }
 
         background: Rectangle {
-            color: _controlQGCPal.button
+            color: highlighted ? Qt.rgba(_itemQGCPal.text.r, _itemQGCPal.text.g, _itemQGCPal.text.b, 0.08) : "transparent"
         }
 
         onClicked: {
@@ -143,16 +179,17 @@ ComboBox {
             Rectangle {
                 height:         ScreenTools.defaultFontPixelHeight
                 width:          height
-                border.color:   _controlQGCPal.buttonText
-                border.width:   1
-                color:          _controlQGCPal.window
+                radius:         Math.round(height / 5)
+                border.color:   _flashChecked ? _controlQGCPal.controlHighlight : Qt.rgba(_controlQGCPal.text.r, _controlQGCPal.text.g, _controlQGCPal.text.b, 0.6)
+                border.width:   1.5
+                color:          _flashChecked ? _controlQGCPal.controlHighlight : "transparent"
 
                 QGCColoredImage {
                     anchors.centerIn:   parent
-                    width:              parent.width * 0.75
+                    width:              parent.width * 0.7
                     height:             width
                     source:             "/qmlimages/checkbox-check.svg"
-                    color:              _controlQGCPal.text
+                    color:              "white"
                     mipmap:             true
                     fillMode:           Image.PreserveAspectFit
                     sourceSize.height:  height
@@ -162,7 +199,7 @@ ComboBox {
 
             Text {
                 text:   _flashText
-                color:  _controlQGCPal.buttonText
+                color:  _controlQGCPal.text
             }
 
         }

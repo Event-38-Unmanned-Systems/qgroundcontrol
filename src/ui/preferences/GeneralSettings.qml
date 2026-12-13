@@ -78,482 +78,555 @@ Rectangle {
                 ColumnLayout {
                     id:                         settingsColumn
                     anchors.horizontalCenter:   parent.horizontalCenter
+                    width:                      Math.min(_root.width - (_margins * 2), ScreenTools.defaultFontPixelWidth * 90)
 
+                    property real _panelRadius: ScreenTools.defaultFontPixelWidth / 2
+
+                    //-----------------------------------------------------------------
+                    //-- Fly View
                     QGCLabel {
                         id:         flyViewSectionLabel
                         text:       qsTr("Fly View")
+                        font.bold:  true
                         visible:    QGroundControl.settingsManager.flyViewSettings.visible
                     }
+                    Rectangle { Layout.fillWidth: true; height: 1; color: qgcPal.text; visible: flyViewSectionLabel.visible }
                     Rectangle {
-                        Layout.preferredHeight: flyViewCol.height + (_margins * 2)
-                        Layout.preferredWidth:  flyViewCol.width + (_margins * 2)
-                        color:                  qgcPal.windowShade
-                        visible:                flyViewSectionLabel.visible
                         Layout.fillWidth:       true
+                        Layout.preferredHeight: flyViewCol.height + (_margins * 2)
+                        color:                  qgcPal.windowShade
+                        radius:                 settingsColumn._panelRadius
+                        visible:                flyViewSectionLabel.visible
 
                         ColumnLayout {
-                            id:                         flyViewCol
-                            anchors.margins:            _margins
-                            anchors.top:                parent.top
-                            anchors.horizontalCenter:   parent.horizontalCenter
-                            spacing:                    _margins
+                            id:                 flyViewCol
+                            anchors.margins:    _margins
+                            anchors.top:        parent.top
+                            anchors.left:       parent.left
+                            anchors.right:      parent.right
+                            spacing:            0
 
-                            FactCheckBox {
-                                id:             useCheckList
-                                text:           qsTr("Use Preflight Checklist")
-                                fact:           _useChecklist
-                                visible:        _useChecklist.visible && QGroundControl.corePlugin.options.preFlightChecklistUrl.toString().length
-
-                                property Fact _useChecklist: QGroundControl.settingsManager.appSettings.useChecklist
-                            }
-
-                            FactCheckBox {
-                                text:           qsTr("Enforce Preflight Checklist")
-                                fact:           _enforceChecklist
-                                enabled:        QGroundControl.settingsManager.appSettings.useChecklist.value
-                                visible:        useCheckList.visible && _enforceChecklist.visible && QGroundControl.corePlugin.options.preFlightChecklistUrl.toString().length
-
-                                property Fact _enforceChecklist: QGroundControl.settingsManager.appSettings.enforceChecklist
-                            }
-
-                            FactCheckBox {
-                                text:       qsTr("Keep Map Centered On Vehicle")
-                                fact:       _keepMapCenteredOnVehicle
-                                visible:    _keepMapCenteredOnVehicle.visible
-
-                                property Fact _keepMapCenteredOnVehicle: QGroundControl.settingsManager.flyViewSettings.keepMapCenteredOnVehicle
-                            }
-
-                            FactCheckBox {
-                                text:       qsTr("Show Telemetry Log Replay Status Bar")
-                                fact:       _showLogReplayStatusBar
-                                visible:    _showLogReplayStatusBar.visible
-
-                                property Fact _showLogReplayStatusBar: QGroundControl.settingsManager.flyViewSettings.showLogReplayStatusBar
-                            }
-
-                            RowLayout {
-                                spacing: ScreenTools.defaultFontPixelWidth
+                            SettingsRow {
+                                id:             useCheckListRow
+                                label:          qsTr("Use Preflight Checklist")
+                                toggle:         useCheckList
+                                showDivider:    false
+                                visible:        useCheckList._useChecklist.visible && QGroundControl.corePlugin.options.preFlightChecklistUrl.toString().length
 
                                 FactCheckBox {
-                                    text:       qsTr("Virtual Joystick")
-                                    visible:    _virtualJoystick.visible
-                                    fact:       _virtualJoystick
+                                    id:     useCheckList
+                                    fact:   _useChecklist
+
+                                    property Fact _useChecklist: QGroundControl.settingsManager.appSettings.useChecklist
                                 }
+                            }
+
+                            SettingsRow {
+                                label:      qsTr("Enforce Preflight Checklist")
+                                toggle:     enforceCheckList
+                                visible:    useCheckListRow.visible && enforceCheckList._enforceChecklist.visible && QGroundControl.corePlugin.options.preFlightChecklistUrl.toString().length
 
                                 FactCheckBox {
-                                    text:       qsTr("Auto-Center Throttle")
-                                    visible:    _virtualJoystickAutoCenterThrottle.visible
+                                    id:         enforceCheckList
+                                    fact:       _enforceChecklist
+                                    enabled:    QGroundControl.settingsManager.appSettings.useChecklist.value
+
+                                    property Fact _enforceChecklist: QGroundControl.settingsManager.appSettings.enforceChecklist
+                                }
+                            }
+
+                            SettingsRow {
+                                label:      qsTr("Keep Map Centered On Vehicle")
+                                toggle:     keepMapCenteredCheck
+                                visible:    QGroundControl.settingsManager.flyViewSettings.keepMapCenteredOnVehicle.visible
+
+                                FactCheckBox {
+                                    id:     keepMapCenteredCheck
+                                    fact:   QGroundControl.settingsManager.flyViewSettings.keepMapCenteredOnVehicle
+                                }
+                            }
+
+                            SettingsRow {
+                                label:      qsTr("Show Telemetry Log Replay Status Bar")
+                                toggle:     logReplayStatusBarCheck
+                                visible:    QGroundControl.settingsManager.flyViewSettings.showLogReplayStatusBar.visible
+
+                                FactCheckBox {
+                                    id:     logReplayStatusBarCheck
+                                    fact:   QGroundControl.settingsManager.flyViewSettings.showLogReplayStatusBar
+                                }
+                            }
+
+                            SettingsRow {
+                                label:      qsTr("Virtual Joystick")
+                                toggle:     virtualJoystickCheck
+                                visible:    _virtualJoystick.visible
+
+                                FactCheckBox {
+                                    id:     virtualJoystickCheck
+                                    fact:   _virtualJoystick
+                                }
+                            }
+
+                            SettingsRow {
+                                label:      qsTr("Auto-Center Throttle")
+                                toggle:     autoCenterThrottleCheck
+                                visible:    _virtualJoystickAutoCenterThrottle.visible
+
+                                FactCheckBox {
+                                    id:         autoCenterThrottleCheck
                                     enabled:    _virtualJoystick.rawValue
                                     fact:       _virtualJoystickAutoCenterThrottle
                                 }
                             }
 
-                            FactCheckBox {
-                                text:       qsTr("Use Vertical Instrument Panel")
-                                visible:    false
-                                fact:       _alternateInstrumentPanel
+                            SettingsRow {
+                                label:      qsTr("Show Photo Markers")
+                                toggle:     showPhotoMarkersCheck
+                                visible:    _flyViewSettings.showPhotoMarkers.visible
 
-                                property Fact _alternateInstrumentPanel: QGroundControl.settingsManager.flyViewSettings.alternateInstrumentPanel
-                            }
-
-                            FactCheckBox {
-                                text:       qsTr("Show additional heading indicators on Compass")
-                                visible:    false
-                                fact:       _showAdditionalIndicatorsCompass
-
-                                property Fact _showAdditionalIndicatorsCompass: QGroundControl.settingsManager.flyViewSettings.showAdditionalIndicatorsCompass
-                            }
-
-                            FactCheckBox {
-                                text:       qsTr("Lock Compass Nose-Up")
-                                visible:    false
-                                fact:       _lockNoseUpCompass
-
-                                property Fact _lockNoseUpCompass: QGroundControl.settingsManager.flyViewSettings.lockNoseUpCompass
-                            }
-
-                            FactCheckBox {
-                                text:       qsTr("Show simple camera controls (DIGICAM_CONTROL)")
-                                visible:    false
-                                fact:       _showDumbCameraControl
-
-                                property Fact _showDumbCameraControl: QGroundControl.settingsManager.flyViewSettings.showSimpleCameraControl
-                            }
-
-                            GridLayout {
-                                columns: 2
-
-                                QGCLabel {
-                                    text:               qsTr("Guided Command Settings")
-                                    Layout.columnSpan:  2
-                                    Layout.alignment:   Qt.AlignHCenter
-                                }
-
-                                QGCLabel {
-                                    text:       qsTr("Minimum Altitude")
-                                    visible:    guidedMinAltField.visible
-                                }
-                                FactTextField {
-                                    id:                     guidedMinAltField
-                                    Layout.preferredWidth:  _valueFieldWidth
-                                    visible:                fact.visible
-                                    fact:                   _flyViewSettings.guidedMinimumAltitude
-                                }
-
-                                QGCLabel {
-                                    text:       qsTr("Maximum Altitude")
-                                    visible:    guidedMaxAltField.visible
-                                }
-                                FactTextField {
-                                    id:                     guidedMaxAltField
-                                    Layout.preferredWidth:  _valueFieldWidth
-                                    visible:                fact.visible
-                                    fact:                   _flyViewSettings.guidedMaximumAltitude
-                                }
-
-                                QGCLabel {
-                                    text:       qsTr("Go To Location Max Distance")
-                                    visible:    maxGotoDistanceField.visible
-                                }
-                                FactTextField {
-                                    id:                     maxGotoDistanceField
-                                    Layout.preferredWidth:  _valueFieldWidth
-                                    visible:                fact.visible
-                                    fact:                  _flyViewSettings.maxGoToLocationDistance
+                                FactCheckBox {
+                                    id:     showPhotoMarkersCheck
+                                    fact:   _flyViewSettings.showPhotoMarkers
                                 }
                             }
 
-                            GridLayout {
-                                id:         videoGrid
-                                columns:    2
-                                visible:    _videoSettings.visible
+                            SettingsRow {
+                                label:          qsTr("Flight Path Trail Length")
+                                helpText:       qsTr("0 keeps the whole flight")
+                                visible:        _flyViewSettings.flightPathTrailMinutes.visible
 
-                                QGCLabel {
-                                    text:               qsTr("Video Settings")
-                                    Layout.columnSpan:  2
-                                    Layout.alignment:   Qt.AlignHCenter
-                                }
-
-                                QGCLabel {
-                                    id:         videoSourceLabel
-                                    text:       qsTr("Source")
-                                    visible:    !_videoAutoStreamConfig && _videoSettings.videoSource.visible
-                                }
-                                FactComboBox {
-                                    id:                     videoSource
-                                    Layout.preferredWidth:  _comboFieldWidth
-                                    indexModel:             false
-                                    fact:                   _videoSettings.videoSource
-                                    visible:                videoSourceLabel.visible
-                                }
-
-                                QGCLabel {
-                                    id:         udpPortLabel
-                                    text:       qsTr("UDP Port")
-                                    visible:    !_videoAutoStreamConfig && (_isUDP264 || _isUDP265 || _isMPEGTS) && _videoSettings.udpPort.visible
-                                }
                                 FactTextField {
-                                    Layout.preferredWidth:  _comboFieldWidth
-                                    fact:                   _videoSettings.udpPort
-                                    visible:                udpPortLabel.visible
-                                }
-
-                                QGCLabel {
-                                    id:         rtspUrlLabel
-                                    text:       qsTr("RTSP URL")
-                                    visible:    !_videoAutoStreamConfig && _isRTSP && _videoSettings.rtspUrl.visible
-                                }
-                                FactTextField {
-                                    Layout.preferredWidth:  _comboFieldWidth
-                                    fact:                   _videoSettings.rtspUrl
-                                    visible:                rtspUrlLabel.visible
-                                }
-
-                                QGCLabel {
-                                    id:         tcpUrlLabel
-                                    text:       qsTr("TCP URL")
-                                    visible:    !_videoAutoStreamConfig && _isTCP && _videoSettings.tcpUrl.visible
-                                }
-                                FactTextField {
-                                    Layout.preferredWidth:  _comboFieldWidth
-                                    fact:                   _videoSettings.tcpUrl
-                                    visible:                tcpUrlLabel.visible
-                                }
-
-                                QGCLabel {
-                                    text:                   qsTr("Aspect Ratio")
-                                    visible:                !_videoAutoStreamConfig && _isGst && _videoSettings.aspectRatio.visible
-                                }
-                                FactTextField {
-                                    Layout.preferredWidth:  _comboFieldWidth
-                                    fact:                   _videoSettings.aspectRatio
-                                    visible:                !_videoAutoStreamConfig && _isGst && _videoSettings.aspectRatio.visible
-                                }
-
-                                QGCLabel {
-                                    id:         videoFileFormatLabel
-                                    text:       qsTr("File Format")
-                                    visible:    _showSaveVideoSettings && _videoSettings.recordingFormat.visible
-                                }
-                                FactComboBox {
-                                    Layout.preferredWidth:  _comboFieldWidth
-                                    fact:                   _videoSettings.recordingFormat
-                                    visible:                videoFileFormatLabel.visible
-                                }
-
-                                QGCLabel {
-                                    id:         maxSavedVideoStorageLabel
-                                    text:       qsTr("Max Storage Usage")
-                                    visible:    _showSaveVideoSettings && _videoSettings.maxVideoSize.visible && _videoSettings.enableStorageLimit.value
-                                }
-                                FactTextField {
-                                    Layout.preferredWidth:  _comboFieldWidth
-                                    fact:                   _videoSettings.maxVideoSize
-                                    visible:                _showSaveVideoSettings && _videoSettings.enableStorageLimit.value && maxSavedVideoStorageLabel.visible
-                                }
-
-                                QGCLabel {
-                                    id:         videoDecodeLabel
-                                    text:       qsTr("Video decode priority")
-                                    visible:    forceVideoDecoderComboBox.visible
-                                }
-                                FactComboBox {
-                                    id:                     forceVideoDecoderComboBox
-                                    Layout.preferredWidth:  _comboFieldWidth
-                                    fact:                   _videoSettings.forceVideoDecoder
-                                    visible:                fact.visible
-                                    indexModel:             false
-                                }
-
-                                Item { width: 1; height: 1}
-                                FactCheckBox {
-                                    text:       qsTr("Disable When Disarmed")
-                                    fact:       _videoSettings.disableWhenDisarmed
-                                    visible:    !_videoAutoStreamConfig && _isGst && fact.visible
-                                }
-
-                                Item { width: 1; height: 1}
-                                FactCheckBox {
-                                    text:       qsTr("Low Latency Mode")
-                                    fact:       _videoSettings.lowLatencyMode
-                                    visible:    !_videoAutoStreamConfig && _isGst && fact.visible
-                                }
-
-                                Item { width: 1; height: 1}
-                                FactCheckBox {
-                                    id:         trilliumAutoStartCheck
-                                    text:       qsTr("Auto-start Trillium Gimbal Video")
-                                    fact:       _videoSettings.trilliumAutoStart
-                                    visible:    fact.visible
-                                }
-
-                                QGCLabel {
-                                    id:         trilliumGimbalIpLabel
-                                    text:       qsTr("Trillium Gimbal IP")
-                                    visible:    trilliumAutoStartCheck.visible && _videoSettings.trilliumAutoStart.rawValue && _videoSettings.trilliumGimbalIp.visible
-                                }
-                                FactTextField {
-                                    Layout.preferredWidth:  _comboFieldWidth
-                                    fact:                   _videoSettings.trilliumGimbalIp
-                                    placeholderText:        qsTr("Blank = find automatically")
-                                    visible:                trilliumGimbalIpLabel.visible
-                                }
-
-                                QGCLabel {
-                                    id:         trilliumMaxRateLabel
-                                    text:       qsTr("Trillium Joystick Max Rate")
-                                    visible:    trilliumGimbalIpLabel.visible
-                                }
-                                FactTextField {
-                                    Layout.preferredWidth:  _comboFieldWidth
-                                    fact:                   _videoSettings.trilliumMaxRate
-                                    visible:                trilliumMaxRateLabel.visible
-                                }
-
-                                QGCLabel {
-                                    id:         trilliumMaxZoomLabel
-                                    text:       qsTr("Trillium Max Zoom")
-                                    visible:    trilliumGimbalIpLabel.visible
-                                }
-                                FactTextField {
-                                    Layout.preferredWidth:  _comboFieldWidth
-                                    fact:                   _videoSettings.trilliumMaxZoom
-                                    visible:                trilliumMaxZoomLabel.visible
-                                }
-
-                                Item { width: 1; height: 1; visible: trilliumGimbalIpLabel.visible }
-                                FactCheckBox {
-                                    text:       qsTr("Invert Trillium Stick Pan")
-                                    fact:       _videoSettings.trilliumInvertStickPan
-                                    visible:    trilliumGimbalIpLabel.visible
-                                }
-
-                                Item { width: 1; height: 1; visible: trilliumGimbalIpLabel.visible }
-                                FactCheckBox {
-                                    text:       qsTr("Invert Trillium Stick Tilt")
-                                    fact:       _videoSettings.trilliumInvertStickTilt
-                                    visible:    trilliumGimbalIpLabel.visible
-                                }
-
-                                Item { width: 1; height: 1}
-                                FactCheckBox {
-                                    text:       qsTr("Auto-Delete Saved Recordings")
-                                    fact:       _videoSettings.enableStorageLimit
-                                    visible:    _showSaveVideoSettings && fact.visible
+                                    Layout.fillWidth:   true
+                                    fact:               _flyViewSettings.flightPathTrailMinutes
                                 }
                             }
                         }
                     }
 
-                    Item { width: 1; height: _margins; visible: planViewSectionLabel.visible }
+                    //-----------------------------------------------------------------
+                    //-- Guided commands
+                    Item { width: 1; height: _margins; visible: guidedSectionLabel.visible }
                     QGCLabel {
-                        id:         planViewSectionLabel
-                        text:       qsTr("Plan View")
-                        visible:    _planViewSettings.visible
+                        id:         guidedSectionLabel
+                        text:       qsTr("Guided Commands")
+                        font.bold:  true
+                        visible:    flyViewSectionLabel.visible && (_flyViewSettings.guidedMinimumAltitude.visible || _flyViewSettings.guidedMaximumAltitude.visible || _flyViewSettings.maxGoToLocationDistance.visible)
                     }
+                    Rectangle { Layout.fillWidth: true; height: 1; color: qgcPal.text; visible: guidedSectionLabel.visible }
                     Rectangle {
-                        Layout.preferredHeight: planViewCol.height + (_margins * 2)
-                        Layout.preferredWidth:  planViewCol.width + (_margins * 2)
-                        color:                  qgcPal.windowShade
-                        visible:                planViewSectionLabel.visible
                         Layout.fillWidth:       true
+                        Layout.preferredHeight: guidedCol.height + (_margins * 2)
+                        color:                  qgcPal.windowShade
+                        radius:                 settingsColumn._panelRadius
+                        visible:                guidedSectionLabel.visible
 
                         ColumnLayout {
-                            id:                         planViewCol
-                            anchors.margins:            _margins
-                            anchors.top:                parent.top
-                            anchors.horizontalCenter:   parent.horizontalCenter
-                            spacing:                    _margins
-
-                            GridLayout {
-                                columns:            2
-                                columnSpacing:      ScreenTools.defaultFontPixelWidth
-                                visible:            QGroundControl.settingsManager.appSettings.defaultMissionItemAltitude.visible
-
-                                QGCLabel { text: qsTr("Default Mission Altitude") }
-                                FactTextField {
-                                    Layout.preferredWidth:  _valueFieldWidth
-                                    fact:                   QGroundControl.settingsManager.appSettings.defaultMissionItemAltitude
-                                }
-
-                                QGCLabel { text: qsTr("VTOL TransitionDistance")
-                                visible: false}
-                                FactTextField {
-                                    visible: false
-                                    Layout.preferredWidth:  _valueFieldWidth
-                                    fact:                   QGroundControl.settingsManager.planViewSettings.vtolTransitionDistance
-                                }
-                            }
-
-                            FactCheckBox {
-                                text:   qsTr("Use MAV_CMD_CONDITION_GATE for pattern generation")
-                                fact:   QGroundControl.settingsManager.planViewSettings.useConditionGate
-                                visible: false
-                            }
-
-                            FactCheckBox {
-                                text:       qsTr("Missions Do Not Require Takeoff Item")
-                                fact:       _planViewSettings.takeoffItemNotRequired
-                                visible: false
-                            }
-                        }
-                    }
-
-                    Item { width: 1; height: _margins; visible: unitsSectionLabel.visible }
-                    QGCLabel {
-                        id:         unitsSectionLabel
-                        text:       qsTr("Units")
-                        visible:    QGroundControl.settingsManager.unitsSettings.visible
-                    }
-                    Rectangle {
-                        Layout.preferredHeight: unitsGrid.height + (_margins * 2)
-                        Layout.preferredWidth:  unitsGrid.width + (_margins * 2)
-                        color:                  qgcPal.windowShade
-                        visible:                miscSectionLabel.visible
-                        Layout.fillWidth:       true
-
-                        GridLayout {
-                            id:                         unitsGrid
-                            anchors.topMargin:          _margins
-                            anchors.top:                parent.top
-                            Layout.fillWidth:           false
-                            anchors.horizontalCenter:   parent.horizontalCenter
-                            flow:                       GridLayout.TopToBottom
-                            rows:                       5
-
-                            Repeater {
-                                model: [ qsTr("Horizontal Distance"), qsTr("Vertical Distance"), qsTr("Area"), qsTr("Speed"), qsTr("Temperature") ]
-                                QGCLabel { text: modelData }
-                            }
-                            Repeater {
-                                model:  [ QGroundControl.settingsManager.unitsSettings.horizontalDistanceUnits, QGroundControl.settingsManager.unitsSettings.verticalDistanceUnits, QGroundControl.settingsManager.unitsSettings.areaUnits, QGroundControl.settingsManager.unitsSettings.speedUnits, QGroundControl.settingsManager.unitsSettings.temperatureUnits ]
-                                FactComboBox {
-                                    Layout.preferredWidth:  _comboFieldWidth
-                                    fact:                   modelData
-                                    indexModel:             false
-                                }
-                            }
-                        }
-                    }
-
-                    Item { width: 1; height: _margins; visible: miscSectionLabel.visible }
-                    QGCLabel {
-                        id:         miscSectionLabel
-                        text:       qsTr("Miscellaneous")
-                        visible:    QGroundControl.settingsManager.appSettings.visible
-                    }
-                    Rectangle {
-                        Layout.preferredWidth:  Math.max(comboGrid.width, miscCol.width) + (_margins * 2)
-                        Layout.preferredHeight: (pathRow.visible ? pathRow.y + pathRow.height : miscColItem.y + miscColItem.height)  + (_margins * 2)
-                        Layout.fillWidth:       true
-                        color:                  qgcPal.windowShade
-                        visible:                miscSectionLabel.visible
-
-                        Item {
-                            id:                 comboGridItem
+                            id:                 guidedCol
                             anchors.margins:    _margins
                             anchors.top:        parent.top
                             anchors.left:       parent.left
                             anchors.right:      parent.right
-                            height:             comboGrid.height
+                            spacing:            0
 
-                            GridLayout {
-                                id:                         comboGrid
-                                anchors.horizontalCenter:   parent.horizontalCenter
-                                columns:                    2
+                            SettingsRow {
+                                label:          qsTr("Minimum Altitude")
+                                showDivider:    false
+                                visible:        guidedMinAltField.fact.visible
 
-                                QGCLabel {
-                                    text:           qsTr("Language")
-                                    visible: QGroundControl.settingsManager.appSettings.qLocaleLanguage.visible
+                                FactTextField {
+                                    id:                 guidedMinAltField
+                                    Layout.fillWidth:   true
+                                    fact:               _flyViewSettings.guidedMinimumAltitude
                                 }
+                            }
+
+                            SettingsRow {
+                                label:      qsTr("Maximum Altitude")
+                                visible:    guidedMaxAltField.fact.visible
+
+                                FactTextField {
+                                    id:                 guidedMaxAltField
+                                    Layout.fillWidth:   true
+                                    fact:               _flyViewSettings.guidedMaximumAltitude
+                                }
+                            }
+
+                            SettingsRow {
+                                label:      qsTr("Go To Location Max Distance")
+                                visible:    maxGotoDistanceField.fact.visible
+
+                                FactTextField {
+                                    id:                 maxGotoDistanceField
+                                    Layout.fillWidth:   true
+                                    fact:               _flyViewSettings.maxGoToLocationDistance
+                                }
+                            }
+                        }
+                    }
+
+                    //-----------------------------------------------------------------
+                    //-- Video
+                    Item { width: 1; height: _margins; visible: videoSectionLabel.visible }
+                    QGCLabel {
+                        id:         videoSectionLabel
+                        text:       qsTr("Video")
+                        font.bold:  true
+                        visible:    _videoSettings.visible
+                    }
+                    Rectangle { Layout.fillWidth: true; height: 1; color: qgcPal.text; visible: videoSectionLabel.visible }
+                    Rectangle {
+                        Layout.fillWidth:       true
+                        Layout.preferredHeight: videoGrid.height + (_margins * 2)
+                        color:                  qgcPal.windowShade
+                        radius:                 settingsColumn._panelRadius
+                        visible:                videoSectionLabel.visible
+
+                        ColumnLayout {
+                            id:                 videoGrid
+                            anchors.margins:    _margins
+                            anchors.top:        parent.top
+                            anchors.left:       parent.left
+                            anchors.right:      parent.right
+                            spacing:            0
+
+                            SettingsRow {
+                                label:          qsTr("Source")
+                                showDivider:    false
+                                visible:        !_videoAutoStreamConfig && _videoSettings.videoSource.visible
+
                                 FactComboBox {
-                                    Layout.preferredWidth:  _comboFieldWidth
-                                    fact:                   QGroundControl.settingsManager.appSettings.qLocaleLanguage
-                                    indexModel:             false
-                                    visible:                QGroundControl.settingsManager.appSettings.qLocaleLanguage.visible
+                                    id:                 videoSource
+                                    Layout.fillWidth:   true
+                                    indexModel:         false
+                                    fact:               _videoSettings.videoSource
                                 }
+                            }
 
-                                QGCLabel {
-                                    text:           qsTr("Color Scheme")
-                                    visible: QGroundControl.settingsManager.appSettings.indoorPalette.visible
+                            SettingsRow {
+                                label:      qsTr("UDP Port")
+                                visible:    !_videoAutoStreamConfig && (_isUDP264 || _isUDP265 || _isMPEGTS) && _videoSettings.udpPort.visible
+
+                                FactTextField {
+                                    Layout.fillWidth:   true
+                                    fact:               _videoSettings.udpPort
                                 }
+                            }
+
+                            SettingsRow {
+                                label:      qsTr("RTSP URL")
+                                visible:    !_videoAutoStreamConfig && _isRTSP && _videoSettings.rtspUrl.visible
+
+                                FactTextField {
+                                    Layout.fillWidth:   true
+                                    fact:               _videoSettings.rtspUrl
+                                }
+                            }
+
+                            SettingsRow {
+                                label:      qsTr("TCP URL")
+                                visible:    !_videoAutoStreamConfig && _isTCP && _videoSettings.tcpUrl.visible
+
+                                FactTextField {
+                                    Layout.fillWidth:   true
+                                    fact:               _videoSettings.tcpUrl
+                                }
+                            }
+
+                            SettingsRow {
+                                label:      qsTr("Aspect Ratio")
+                                visible:    !_videoAutoStreamConfig && _isGst && _videoSettings.aspectRatio.visible
+
+                                FactTextField {
+                                    Layout.fillWidth:   true
+                                    fact:               _videoSettings.aspectRatio
+                                }
+                            }
+
+                            SettingsRow {
+                                label:      qsTr("File Format")
+                                visible:    _showSaveVideoSettings && _videoSettings.recordingFormat.visible
+
                                 FactComboBox {
-                                    Layout.preferredWidth:  _comboFieldWidth
-                                    fact:                   QGroundControl.settingsManager.appSettings.indoorPalette
-                                    indexModel:             false
-                                    visible:                QGroundControl.settingsManager.appSettings.indoorPalette.visible
+                                    Layout.fillWidth:   true
+                                    fact:               _videoSettings.recordingFormat
                                 }
+                            }
 
-                                QGCLabel {
-                                    text:       qsTr("Map Provider")
-                                    width:      _labelWidth
+                            SettingsRow {
+                                label:      qsTr("Max Storage Usage")
+                                visible:    _showSaveVideoSettings && _videoSettings.maxVideoSize.visible && _videoSettings.enableStorageLimit.value
+
+                                FactTextField {
+                                    Layout.fillWidth:   true
+                                    fact:               _videoSettings.maxVideoSize
                                 }
+                            }
+
+                            SettingsRow {
+                                label:      qsTr("Video decode priority")
+                                visible:    forceVideoDecoderComboBox.fact.visible
+
+                                FactComboBox {
+                                    id:                 forceVideoDecoderComboBox
+                                    Layout.fillWidth:   true
+                                    fact:               _videoSettings.forceVideoDecoder
+                                    indexModel:         false
+                                }
+                            }
+
+                            SettingsRow {
+                                label:      qsTr("Disable When Disarmed")
+                                toggle:     disableWhenDisarmedCheck
+                                visible:    !_videoAutoStreamConfig && _isGst && _videoSettings.disableWhenDisarmed.visible
+
+                                FactCheckBox {
+                                    id:     disableWhenDisarmedCheck
+                                    fact:   _videoSettings.disableWhenDisarmed
+                                }
+                            }
+
+                            SettingsRow {
+                                label:      qsTr("Low Latency Mode")
+                                toggle:     lowLatencyCheck
+                                visible:    !_videoAutoStreamConfig && _isGst && _videoSettings.lowLatencyMode.visible
+
+                                FactCheckBox {
+                                    id:     lowLatencyCheck
+                                    fact:   _videoSettings.lowLatencyMode
+                                }
+                            }
+
+                            SettingsRow {
+                                id:         trilliumAutoStartRow
+                                label:      qsTr("Auto-start Trillium Gimbal Video")
+                                toggle:     trilliumAutoStartCheck
+                                visible:    _videoSettings.trilliumAutoStart.visible
+
+                                FactCheckBox {
+                                    id:     trilliumAutoStartCheck
+                                    fact:   _videoSettings.trilliumAutoStart
+                                }
+                            }
+
+                            SettingsRow {
+                                id:         trilliumGimbalIpRow
+                                label:      qsTr("Trillium Gimbal IP")
+                                visible:    trilliumAutoStartRow.visible && _videoSettings.trilliumAutoStart.rawValue && _videoSettings.trilliumGimbalIp.visible
+
+                                FactTextField {
+                                    Layout.fillWidth:   true
+                                    fact:               _videoSettings.trilliumGimbalIp
+                                    placeholderText:    qsTr("Blank = find automatically")
+                                }
+                            }
+
+                            SettingsRow {
+                                label:      qsTr("Trillium Joystick Max Rate")
+                                visible:    trilliumGimbalIpRow.visible
+
+                                FactTextField {
+                                    Layout.fillWidth:   true
+                                    fact:               _videoSettings.trilliumMaxRate
+                                }
+                            }
+
+                            SettingsRow {
+                                label:      qsTr("Trillium Max Zoom")
+                                visible:    trilliumGimbalIpRow.visible
+
+                                FactTextField {
+                                    Layout.fillWidth:   true
+                                    fact:               _videoSettings.trilliumMaxZoom
+                                }
+                            }
+
+                            SettingsRow {
+                                label:      qsTr("Invert Trillium Stick Pan")
+                                toggle:     trilliumInvertPanCheck
+                                visible:    trilliumGimbalIpRow.visible
+
+                                FactCheckBox {
+                                    id:     trilliumInvertPanCheck
+                                    fact:   _videoSettings.trilliumInvertStickPan
+                                }
+                            }
+
+                            SettingsRow {
+                                label:      qsTr("Invert Trillium Stick Tilt")
+                                toggle:     trilliumInvertTiltCheck
+                                visible:    trilliumGimbalIpRow.visible
+
+                                FactCheckBox {
+                                    id:     trilliumInvertTiltCheck
+                                    fact:   _videoSettings.trilliumInvertStickTilt
+                                }
+                            }
+
+                            SettingsRow {
+                                label:      qsTr("Auto-Delete Saved Recordings")
+                                toggle:     autoDeleteRecordingsCheck
+                                visible:    _showSaveVideoSettings && _videoSettings.enableStorageLimit.visible
+
+                                FactCheckBox {
+                                    id:     autoDeleteRecordingsCheck
+                                    fact:   _videoSettings.enableStorageLimit
+                                }
+                            }
+                        }
+                    }
+
+                    //-----------------------------------------------------------------
+                    //-- Plan View
+                    Item { width: 1; height: _margins; visible: planViewSectionLabel.visible }
+                    QGCLabel {
+                        id:         planViewSectionLabel
+                        text:       qsTr("Plan View")
+                        font.bold:  true
+                        visible:    _planViewSettings.visible
+                    }
+                    Rectangle { Layout.fillWidth: true; height: 1; color: qgcPal.text; visible: planViewSectionLabel.visible }
+                    Rectangle {
+                        Layout.fillWidth:       true
+                        Layout.preferredHeight: planViewCol.height + (_margins * 2)
+                        color:                  qgcPal.windowShade
+                        radius:                 settingsColumn._panelRadius
+                        visible:                planViewSectionLabel.visible
+
+                        ColumnLayout {
+                            id:                 planViewCol
+                            anchors.margins:    _margins
+                            anchors.top:        parent.top
+                            anchors.left:       parent.left
+                            anchors.right:      parent.right
+                            spacing:            0
+
+                            SettingsRow {
+                                label:          qsTr("Default Mission Altitude")
+                                showDivider:    false
+                                visible:        QGroundControl.settingsManager.appSettings.defaultMissionItemAltitude.visible
+
+                                FactTextField {
+                                    Layout.fillWidth:   true
+                                    fact:               QGroundControl.settingsManager.appSettings.defaultMissionItemAltitude
+                                }
+                            }
+
+                            SettingsRow {
+                                label:      qsTr("Rebuild landing patterns from downloaded missions")
+                                toggle:     rebuildLandingCheck
+
+                                FactCheckBox {
+                                    id:     rebuildLandingCheck
+                                    fact:   _planViewSettings.rebuildLandingFromVehicle
+                                }
+                            }
+                        }
+                    }
+
+                    //-----------------------------------------------------------------
+                    //-- Units
+                    Item { width: 1; height: _margins; visible: unitsSectionLabel.visible }
+                    QGCLabel {
+                        id:         unitsSectionLabel
+                        text:       qsTr("Units")
+                        font.bold:  true
+                        visible:    QGroundControl.settingsManager.unitsSettings.visible
+                    }
+                    Rectangle { Layout.fillWidth: true; height: 1; color: qgcPal.text; visible: unitsSectionLabel.visible }
+                    Rectangle {
+                        Layout.fillWidth:       true
+                        Layout.preferredHeight: unitsGrid.height + (_margins * 2)
+                        color:                  qgcPal.windowShade
+                        radius:                 settingsColumn._panelRadius
+                        visible:                unitsSectionLabel.visible
+
+                        ColumnLayout {
+                            id:                 unitsGrid
+                            anchors.margins:    _margins
+                            anchors.top:        parent.top
+                            anchors.left:       parent.left
+                            anchors.right:      parent.right
+                            spacing:            0
+
+                            Repeater {
+                                model: [
+                                    { label: qsTr("Horizontal Distance"),   fact: QGroundControl.settingsManager.unitsSettings.horizontalDistanceUnits },
+                                    { label: qsTr("Vertical Distance"),     fact: QGroundControl.settingsManager.unitsSettings.verticalDistanceUnits },
+                                    { label: qsTr("Area"),                  fact: QGroundControl.settingsManager.unitsSettings.areaUnits },
+                                    { label: qsTr("Speed"),                 fact: QGroundControl.settingsManager.unitsSettings.speedUnits },
+                                    { label: qsTr("Temperature"),           fact: QGroundControl.settingsManager.unitsSettings.temperatureUnits }
+                                ]
+
+                                SettingsRow {
+                                    label:          modelData.label
+                                    showDivider:    index > 0
+
+                                    FactComboBox {
+                                        Layout.fillWidth:   true
+                                        fact:               modelData.fact
+                                        indexModel:         false
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    //-----------------------------------------------------------------
+                    //-- Miscellaneous
+                    Item { width: 1; height: _margins; visible: miscSectionLabel.visible }
+                    QGCLabel {
+                        id:         miscSectionLabel
+                        text:       qsTr("Miscellaneous")
+                        font.bold:  true
+                        visible:    QGroundControl.settingsManager.appSettings.visible
+                    }
+                    Rectangle { Layout.fillWidth: true; height: 1; color: qgcPal.text; visible: miscSectionLabel.visible }
+                    Rectangle {
+                        Layout.fillWidth:       true
+                        Layout.preferredHeight: miscCol.height + (_margins * 2)
+                        color:                  qgcPal.windowShade
+                        radius:                 settingsColumn._panelRadius
+                        visible:                miscSectionLabel.visible
+
+                        ColumnLayout {
+                            id:                 miscCol
+                            anchors.margins:    _margins
+                            anchors.top:        parent.top
+                            anchors.left:       parent.left
+                            anchors.right:      parent.right
+                            spacing:            0
+
+                            SettingsRow {
+                                label:          qsTr("Language")
+                                showDivider:    false
+                                visible:        QGroundControl.settingsManager.appSettings.qLocaleLanguage.visible
+
+                                FactComboBox {
+                                    Layout.fillWidth:   true
+                                    fact:               QGroundControl.settingsManager.appSettings.qLocaleLanguage
+                                    indexModel:         false
+                                }
+                            }
+
+                            SettingsRow {
+                                label:      qsTr("Color Scheme")
+                                visible:    QGroundControl.settingsManager.appSettings.indoorPalette.visible
+
+                                FactComboBox {
+                                    Layout.fillWidth:   true
+                                    fact:               QGroundControl.settingsManager.appSettings.indoorPalette
+                                    indexModel:         false
+                                }
+                            }
+
+                            SettingsRow {
+                                label:      qsTr("Map Provider")
 
                                 QGCComboBox {
-                                    id:             mapCombo
-                                    model:          QGroundControl.mapEngineManager.mapProviderList
-                                    Layout.preferredWidth:  _comboFieldWidth
+                                    id:                 mapCombo
+                                    Layout.fillWidth:   true
+                                    model:              QGroundControl.mapEngineManager.mapProviderList
                                     onActivated: {
                                         _mapProvider = textAt(index)
                                         QGroundControl.settingsManager.flightMapSettings.mapProvider.value=textAt(index)
@@ -565,14 +638,15 @@ Rectangle {
                                         mapCombo.currentIndex = index
                                     }
                                 }
-                                QGCLabel {
-                                    text:       qsTr("Map Type")
-                                    width:      _labelWidth
-                                }
+                            }
+
+                            SettingsRow {
+                                label:      qsTr("Map Type")
+
                                 QGCComboBox {
-                                    id:             mapTypeCombo
-                                    model:          QGroundControl.mapEngineManager.mapTypeList(_mapProvider)
-                                    Layout.preferredWidth:  _comboFieldWidth
+                                    id:                 mapTypeCombo
+                                    Layout.fillWidth:   true
+                                    model:              QGroundControl.mapEngineManager.mapTypeList(_mapProvider)
                                     onActivated: {
                                         _mapType = textAt(index)
                                         QGroundControl.settingsManager.flightMapSettings.mapType.value=textAt(index)
@@ -583,106 +657,92 @@ Rectangle {
                                         mapTypeCombo.currentIndex = index
                                     }
                                 }
+                            }
 
-                                QGCLabel {
-                                    text:                   qsTr("Stream GCS Position")
-                                    visible:                false
-                                }
+                            SettingsRow {
+                                label:      qsTr("Stream GCS Position")
+                                visible:    false
+
                                 FactComboBox {
-                                    Layout.preferredWidth:  _comboFieldWidth
-                                    fact:                   _followTarget
-                                    indexModel:             false
-                                    visible:                false
+                                    Layout.fillWidth:   true
+                                    fact:               _followTarget
+                                    indexModel:         false
+                                }
+                            }
+
+                            SettingsRow {
+                                label:      qsTr("UI Scaling")
+                                visible:    _appFontPointSize.visible
+
+                                QGCButton {
+                                    Layout.preferredWidth:  height
+                                    Layout.preferredHeight: baseFontEdit.height * 1.5
+                                    text:                   "+"
+                                    onClicked: {
+                                        if (_appFontPointSize.value < _appFontPointSize.max) {
+                                            _appFontPointSize.value = _appFontPointSize.value + 1
+                                        }
+                                    }
                                 }
                                 QGCLabel {
-                                    text:                           qsTr("UI Scaling")
-                                    visible:                        _appFontPointSize.visible
-                                    Layout.alignment:               Qt.AlignVCenter
+                                    id:                     baseFontEdit
+                                    Layout.preferredWidth:  ScreenTools.defaultFontPixelWidth * 6
+                                    text:                   (QGroundControl.settingsManager.appSettings.appFontPointSize.value / ScreenTools.platformFontPointSize * 100).toFixed(0) + "%"
+                                    horizontalAlignment:    Text.AlignHCenter
                                 }
-                                Item {
-                                    width:                          _comboFieldWidth
-                                    height:                         baseFontEdit.height * 1.5
-                                    visible:                        _appFontPointSize.visible
-                                    Layout.alignment:               Qt.AlignVCenter
-                                    Row {
-                                        spacing:                    ScreenTools.defaultFontPixelWidth
-                                        anchors.verticalCenter:     parent.verticalCenter
-                                        QGCButton {
-                                            width:                  height
-                                            height:                 baseFontEdit.height * 1.5
-                                            text:                   "-"
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            onClicked: {
-                                                if (_appFontPointSize.value > _appFontPointSize.min) {
-                                                    _appFontPointSize.value = _appFontPointSize.value - 1
-                                                }
-                                            }
-                                        }
-                                        QGCLabel {
-                                            id:                     baseFontEdit
-                                            width:                  ScreenTools.defaultFontPixelWidth * 6
-                                            text:                   (QGroundControl.settingsManager.appSettings.appFontPointSize.value / ScreenTools.platformFontPointSize * 100).toFixed(0) + "%"
-                                            horizontalAlignment:    Text.AlignHCenter
-                                            anchors.verticalCenter: parent.verticalCenter
-                                        }
-                                        Text {
-
-                                        }
-
-                                        QGCButton {
-                                            width:                  height
-                                            height:                 baseFontEdit.height * 1.5
-                                            text:                   "+"
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            onClicked: {
-                                                if (_appFontPointSize.value < _appFontPointSize.max) {
-                                                    _appFontPointSize.value = _appFontPointSize.value + 1
-                                                }
-                                            }
+                                QGCButton {
+                                    Layout.preferredWidth:  height
+                                    Layout.preferredHeight: baseFontEdit.height * 1.5
+                                    text:                   "-"
+                                    onClicked: {
+                                        if (_appFontPointSize.value > _appFontPointSize.min) {
+                                            _appFontPointSize.value = _appFontPointSize.value - 1
                                         }
                                     }
                                 }
                             }
-                        }
 
-                        Item {
-                            id:                 miscColItem
-                            anchors.margins:    _margins
-                            anchors.left:       parent.left
-                            anchors.right:      parent.right
-                            anchors.top:        comboGridItem.bottom
-                            anchors.topMargin:  ScreenTools.defaultFontPixelHeight
-                            height:             miscCol.height
-
-                            ColumnLayout {
-                                id:                         miscCol
-                                anchors.horizontalCenter:   parent.horizontalCenter
-                                spacing:                    _margins
+                            SettingsRow {
+                                label:      qsTr("Use Vehicle Pairing")
+                                toggle:     usePairingCheck
+                                visible:    usePairingCheck._usePairing.visible && QGroundControl.supportsPairing
 
                                 FactCheckBox {
-                                    text:       qsTr("Use Vehicle Pairing")
-                                    fact:       _usePairing
-                                    visible:    _usePairing.visible && QGroundControl.supportsPairing
+                                    id:     usePairingCheck
+                                    fact:   _usePairing
                                     property Fact _usePairing: QGroundControl.settingsManager.appSettings.usePairing
                                 }
+                            }
+
+                            SettingsRow {
+                                label:      qsTr("Mute all audio output")
+                                toggle:     audioMutedCheck
+                                visible:    QGroundControl.settingsManager.appSettings.audioMuted.visible
 
                                 FactCheckBox {
-                                    text:       qsTr("Mute all audio output")
-                                    fact:       _audioMuted
-                                    visible:    _audioMuted.visible
-                                    property Fact _audioMuted: QGroundControl.settingsManager.appSettings.audioMuted
+                                    id:     audioMutedCheck
+                                    fact:   QGroundControl.settingsManager.appSettings.audioMuted
                                 }
+                            }
+
+                            SettingsRow {
+                                label:      qsTr("Check for Internet connection")
+                                toggle:     checkInternetCheck
+                                visible:    checkInternetCheck._checkInternet && checkInternetCheck._checkInternet.visible
 
                                 FactCheckBox {
-                                    text:       qsTr("Check for Internet connection")
-                                    fact:       _checkInternet
-                                    visible:    _checkInternet && _checkInternet.visible
+                                    id:     checkInternetCheck
+                                    fact:   _checkInternet
                                     property Fact _checkInternet: QGroundControl.settingsManager.appSettings.checkInternet
                                 }
+                            }
+
+                            SettingsRow {
+                                label:      qsTr("Clear all settings on next start")
+                                toggle:     clearCheck
 
                                 QGCCheckBox {
                                     id:         clearCheck
-                                    text:       qsTr("Clear all settings on next start")
                                     checked:    false
                                     onClicked: {
                                         checked ? clearDialog.visible = true : QGroundControl.clearDeleteAllSettingsNextBoot()
@@ -705,194 +765,213 @@ Rectangle {
                                     }
                                 }
                             }
-                        }
 
-                        //-----------------------------------------------------------------
-                        //-- Save path
-                        RowLayout {
-                            id:                 pathRow
-                            anchors.margins:    _margins
-                            anchors.left:       parent.left
-                            anchors.right:      parent.right
-                            anchors.top:        miscColItem.bottom
-                            visible:            _savePath.visible && !ScreenTools.isMobile
+                            //-- Save path
+                            SettingsRow {
+                                id:         pathRow
+                                label:      qsTr("Application Load/Save Path")
+                                helpText:   _savePath.rawValue === "" ? qsTr("<not set>") : _savePath.value
+                                visible:    _savePath.visible && !ScreenTools.isMobile
 
-                            QGCLabel { text: qsTr("Application Load/Save Path") }
-                            QGCTextField {
-                                Layout.fillWidth:   true
-                                readOnly:           true
-                                text:               _savePath.rawValue === "" ? qsTr("<not set>") : _savePath.value
-                            }
-                            QGCButton {
-                                text:       qsTr("Browse")
-                                onClicked:  savePathBrowseDialog.openForLoad()
-                                QGCFileDialog {
-                                    id:             savePathBrowseDialog
-                                    title:          qsTr("Choose the location to save/load files")
-                                    folder:         _savePath.rawValue
-                                    selectExisting: true
-                                    selectFolder:   true
-                                    onAcceptedForLoad: _savePath.rawValue = file
+                                QGCButton {
+                                    text:       qsTr("Browse")
+                                    onClicked:  savePathBrowseDialog.openForLoad()
+                                    QGCFileDialog {
+                                        id:             savePathBrowseDialog
+                                        title:          qsTr("Choose the location to save/load files")
+                                        folder:         _savePath.rawValue
+                                        selectExisting: true
+                                        selectFolder:   true
+                                        onAcceptedForLoad: _savePath.rawValue = file
+                                    }
                                 }
                             }
                         }
                     }
 
+                    //-----------------------------------------------------------------
+                    //-- Telemetry logs
                     Item { width: 1; height: _margins; visible: telemetryLogSectionLabel.visible }
                     QGCLabel {
                         id:         telemetryLogSectionLabel
                         text:       qsTr("Telemetry Logs from Vehicle")
+                        font.bold:  true
                         visible:    telemetryRect.visible
                     }
+                    Rectangle { Layout.fillWidth: true; height: 1; color: qgcPal.text; visible: telemetryLogSectionLabel.visible }
                     Rectangle {
                         id:                     telemetryRect
-                        Layout.preferredHeight: loggingCol.height + (_margins * 2)
-                        Layout.preferredWidth:  loggingCol.width + (_margins * 2)
-                        color:                  qgcPal.windowShade
                         Layout.fillWidth:       true
+                        Layout.preferredHeight: loggingCol.height + (_margins * 2)
+                        color:                  qgcPal.windowShade
+                        radius:                 settingsColumn._panelRadius
                         visible:                promptSaveLog._telemetrySave.visible || logIfNotArmed._telemetrySaveNotArmed.visible || promptSaveCsv._saveCsvTelemetry.visible
+
                         ColumnLayout {
-                            id:                         loggingCol
-                            anchors.margins:            _margins
-                            anchors.top:                parent.top
-                            anchors.horizontalCenter:   parent.horizontalCenter
-                            spacing:                    _margins
-                            FactCheckBox {
-                                id:         promptSaveLog
-                                text:       qsTr("Save log after each flight")
-                                fact:       _telemetrySave
-                                visible:    _telemetrySave.visible
-                                enabled:    !_disableAllDataPersistence
-                                property Fact _telemetrySave: QGroundControl.settingsManager.appSettings.telemetrySave
+                            id:                 loggingCol
+                            anchors.margins:    _margins
+                            anchors.top:        parent.top
+                            anchors.left:       parent.left
+                            anchors.right:      parent.right
+                            spacing:            0
+
+                            SettingsRow {
+                                label:          qsTr("Save log after each flight")
+                                toggle:         promptSaveLog
+                                showDivider:    false
+                                visible:        promptSaveLog._telemetrySave.visible
+
+                                FactCheckBox {
+                                    id:         promptSaveLog
+                                    fact:       _telemetrySave
+                                    enabled:    !_disableAllDataPersistence
+                                    property Fact _telemetrySave: QGroundControl.settingsManager.appSettings.telemetrySave
+                                }
                             }
-                            FactCheckBox {
-                                id:         logIfNotArmed
-                                text:       qsTr("Save logs even if vehicle was not armed")
-                                fact:       _telemetrySaveNotArmed
-                                visible:    _telemetrySaveNotArmed.visible
-                                enabled:    promptSaveLog.checked && !_disableAllDataPersistence
-                                property Fact _telemetrySaveNotArmed: QGroundControl.settingsManager.appSettings.telemetrySaveNotArmed
+
+                            SettingsRow {
+                                label:      qsTr("Save logs even if vehicle was not armed")
+                                toggle:     logIfNotArmed
+                                visible:    logIfNotArmed._telemetrySaveNotArmed.visible
+
+                                FactCheckBox {
+                                    id:         logIfNotArmed
+                                    fact:       _telemetrySaveNotArmed
+                                    enabled:    promptSaveLog.checked && !_disableAllDataPersistence
+                                    property Fact _telemetrySaveNotArmed: QGroundControl.settingsManager.appSettings.telemetrySaveNotArmed
+                                }
                             }
-                            FactCheckBox {
-                                id:         promptSaveCsv
-                                text:       qsTr("Save CSV log of telemetry data")
-                                fact:       _saveCsvTelemetry
-                                visible:    _saveCsvTelemetry.visible
-                                enabled:    !_disableAllDataPersistence
-                                property Fact _saveCsvTelemetry: QGroundControl.settingsManager.appSettings.saveCsvTelemetry
+
+                            SettingsRow {
+                                label:      qsTr("Save CSV log of telemetry data")
+                                toggle:     promptSaveCsv
+                                visible:    promptSaveCsv._saveCsvTelemetry.visible
+
+                                FactCheckBox {
+                                    id:         promptSaveCsv
+                                    fact:       _saveCsvTelemetry
+                                    enabled:    !_disableAllDataPersistence
+                                    property Fact _saveCsvTelemetry: QGroundControl.settingsManager.appSettings.saveCsvTelemetry
+                                }
                             }
                         }
                     }
 
+                    //-----------------------------------------------------------------
+                    //-- AutoConnect
                     Item { width: 1; height: _margins; visible: autoConnectSectionLabel.visible }
                     QGCLabel {
                         id:         autoConnectSectionLabel
                         text:       qsTr("AutoConnect to aircraft")
+                        font.bold:  true
                         visible:    QGroundControl.settingsManager.autoConnectSettings.visible
                     }
+                    Rectangle { Layout.fillWidth: true; height: 1; color: qgcPal.text; visible: autoConnectSectionLabel.visible }
                     Rectangle {
-                        Layout.preferredWidth:  autoConnectCol.width + (_margins * 2)
+                        Layout.fillWidth:       true
                         Layout.preferredHeight: autoConnectCol.height + (_margins * 2)
                         color:                  qgcPal.windowShade
+                        radius:                 settingsColumn._panelRadius
                         visible:                autoConnectSectionLabel.visible
-                        Layout.fillWidth:       true
 
                         ColumnLayout {
                             id:                 autoConnectCol
                             anchors.margins:    _margins
-                            anchors.left:       parent.left
                             anchors.top:        parent.top
-                            spacing:            _margins
+                            anchors.left:       parent.left
+                            anchors.right:      parent.right
+                            spacing:            0
 
-                            RowLayout {
-                                spacing: _margins
+                            Repeater {
+                                id:     autoConnectRepeater
+                                model:  [QGroundControl.settingsManager.autoConnectSettings.autoConnectSiKRadio]
 
-                                Repeater {
-                                    id:     autoConnectRepeater
-                                    model:  [QGroundControl.settingsManager.autoConnectSettings.autoConnectSiKRadio]
+                                property var names: [ qsTr("AutoConnect") ]
 
-                                    property var names: [ qsTr("AutoConnect") ]
+                                SettingsRow {
+                                    label:          autoConnectRepeater.names[index]
+                                    toggle:         autoConnectCheck
+                                    showDivider:    index > 0
+                                    visible:        modelData.visible
 
                                     FactCheckBox {
-                                        text:       autoConnectRepeater.names[index]
-                                        fact:       modelData
-                                        visible:    modelData.visible
+                                        id:     autoConnectCheck
+                                        fact:   modelData
                                     }
                                 }
                             }
 
-                            GridLayout {
-                                Layout.fillWidth:   false
-                                Layout.alignment:   Qt.AlignHCenter
-                                columns:            2
+                            ColumnLayout {
+                                Layout.fillWidth:   true
+                                spacing:            0
                                 visible:            !ScreenTools.isMobile
                                                     && QGroundControl.settingsManager.autoConnectSettings.autoConnectNmeaPort.visible
                                                     && QGroundControl.settingsManager.autoConnectSettings.autoConnectNmeaBaud.visible
 
-                                QGCLabel {
-                                    text: qsTr("NMEA GPS Device")
-                                }
-                                QGCComboBox {
-                                    id:                     nmeaPortCombo
-                                    Layout.preferredWidth:  _comboFieldWidth
+                                SettingsRow {
+                                    label: qsTr("NMEA GPS Device")
 
-                                    model:  ListModel {
-                                    }
+                                    QGCComboBox {
+                                        id:                 nmeaPortCombo
+                                        Layout.fillWidth:   true
 
-                                    onActivated: {
-                                        if (index != -1) {
-                                            QGroundControl.settingsManager.autoConnectSettings.autoConnectNmeaPort.value = textAt(index);
+                                        model:  ListModel {
                                         }
-                                    }
-                                    Component.onCompleted: {
-                                        model.append({text: gpsDisabled})
-                                        model.append({text: gpsUdpPort})
 
-                                        for (var i in QGroundControl.linkManager.serialPorts) {
-                                            nmeaPortCombo.model.append({text:QGroundControl.linkManager.serialPorts[i]})
+                                        onActivated: {
+                                            if (index != -1) {
+                                                QGroundControl.settingsManager.autoConnectSettings.autoConnectNmeaPort.value = textAt(index);
+                                            }
                                         }
-                                        var index = nmeaPortCombo.find(QGroundControl.settingsManager.autoConnectSettings.autoConnectNmeaPort.valueString);
-                                        nmeaPortCombo.currentIndex = index;
-                                        if (QGroundControl.linkManager.serialPorts.length === 0) {
-                                            nmeaPortCombo.model.append({text: "Serial <none available>"})
-                                        }
-                                    }
-                                }
+                                        Component.onCompleted: {
+                                            model.append({text: gpsDisabled})
+                                            model.append({text: gpsUdpPort})
 
-                                QGCLabel {
-                                    visible:          nmeaPortCombo.currentText !== gpsUdpPort && nmeaPortCombo.currentText !== gpsDisabled
-                                    text:             qsTr("NMEA GPS Baudrate")
-                                }
-                                QGCComboBox {
-                                    visible:                nmeaPortCombo.currentText !== gpsUdpPort && nmeaPortCombo.currentText !== gpsDisabled
-                                    id:                     nmeaBaudCombo
-                                    Layout.preferredWidth:  _comboFieldWidth
-                                    model:                  [4800, 9600, 19200, 38400, 57600, 115200]
-
-                                    onActivated: {
-                                        if (index != -1) {
-                                            QGroundControl.settingsManager.autoConnectSettings.autoConnectNmeaBaud.value = textAt(index);
+                                            for (var i in QGroundControl.linkManager.serialPorts) {
+                                                nmeaPortCombo.model.append({text:QGroundControl.linkManager.serialPorts[i]})
+                                            }
+                                            var index = nmeaPortCombo.find(QGroundControl.settingsManager.autoConnectSettings.autoConnectNmeaPort.valueString);
+                                            nmeaPortCombo.currentIndex = index;
+                                            if (QGroundControl.linkManager.serialPorts.length === 0) {
+                                                nmeaPortCombo.model.append({text: "Serial <none available>"})
+                                            }
                                         }
-                                    }
-                                    Component.onCompleted: {
-                                        var index = nmeaBaudCombo.find(QGroundControl.settingsManager.autoConnectSettings.autoConnectNmeaBaud.valueString);
-                                        nmeaBaudCombo.currentIndex = index;
                                     }
                                 }
 
-                                QGCLabel {
-                                    text:       qsTr("NMEA stream UDP port")
+                                SettingsRow {
+                                    label:      qsTr("NMEA GPS Baudrate")
+                                    visible:    nmeaPortCombo.currentText !== gpsUdpPort && nmeaPortCombo.currentText !== gpsDisabled
+
+                                    QGCComboBox {
+                                        id:                 nmeaBaudCombo
+                                        Layout.fillWidth:   true
+                                        model:              [4800, 9600, 19200, 38400, 57600, 115200]
+
+                                        onActivated: {
+                                            if (index != -1) {
+                                                QGroundControl.settingsManager.autoConnectSettings.autoConnectNmeaBaud.value = textAt(index);
+                                            }
+                                        }
+                                        Component.onCompleted: {
+                                            var index = nmeaBaudCombo.find(QGroundControl.settingsManager.autoConnectSettings.autoConnectNmeaBaud.valueString);
+                                            nmeaBaudCombo.currentIndex = index;
+                                        }
+                                    }
+                                }
+
+                                SettingsRow {
+                                    label:      qsTr("NMEA stream UDP port")
                                     visible:    nmeaPortCombo.currentText === gpsUdpPort
-                                }
-                                FactTextField {
-                                    visible:                nmeaPortCombo.currentText === gpsUdpPort
-                                    Layout.preferredWidth:  _valueFieldWidth
-                                    fact:                   QGroundControl.settingsManager.autoConnectSettings.nmeaUdpPort
+
+                                    FactTextField {
+                                        Layout.fillWidth:   true
+                                        fact:               QGroundControl.settingsManager.autoConnectSettings.nmeaUdpPort
+                                    }
                                 }
                             }
                         }
                     }
-
                     Item { width: 1; height: _margins; visible: rtkSectionLabel.visible }
                     QGCLabel {
                         id:         rtkSectionLabel
@@ -1027,65 +1106,73 @@ Rectangle {
                         }
                     }
 
+                    //-----------------------------------------------------------------
+                    //-- ADSB server
                     Item { width: 1; height: _margins; visible: adsbSectionLabel.visible }
                     QGCLabel {
                         id:         adsbSectionLabel
                         text:       qsTr("ADSB Server")
+                        font.bold:  true
                         visible:    QGroundControl.settingsManager.adsbVehicleManagerSettings.visible
                     }
+                    Rectangle { Layout.fillWidth: true; height: 1; color: qgcPal.text; visible: adsbSectionLabel.visible }
                     Rectangle {
-                        Layout.preferredHeight: adsbGrid.y + adsbGrid.height + _margins
-                        Layout.preferredWidth:  adsbGrid.width + (_margins * 2)
-                        color:                  qgcPal.windowShade
-                        visible:                adsbSectionLabel.visible
                         Layout.fillWidth:       true
+                        Layout.preferredHeight: adsbGrid.height + (_margins * 2)
+                        color:                  qgcPal.windowShade
+                        radius:                 settingsColumn._panelRadius
+                        visible:                adsbSectionLabel.visible
 
-                        QGCLabel {
-                            id:                 warningLabel
+                        ColumnLayout {
+                            id:                 adsbGrid
                             anchors.margins:    _margins
                             anchors.top:        parent.top
                             anchors.left:       parent.left
                             anchors.right:      parent.right
-                            font.pointSize:     ScreenTools.smallFontPointSize
-                            wrapMode:           Text.WordWrap
-                            text:               qsTr("Note: These setting are not meant for use with an ADSB transponder which is situated on the vehicle.")
-                        }
+                            spacing:            0
 
-                        GridLayout {
-                            id:                         adsbGrid
-                            anchors.topMargin:          _margins
-                            anchors.top:                warningLabel.bottom
-                            Layout.fillWidth:           true
-                            anchors.horizontalCenter:   parent.horizontalCenter
-                            columns:                    2
-
-                            property var  adsbSettings:    QGroundControl.settingsManager.adsbVehicleManagerSettings
-
-                            FactCheckBox {
-                                text:                   adsbGrid.adsbSettings.adsbServerConnectEnabled.shortDescription
-                                fact:                   adsbGrid.adsbSettings.adsbServerConnectEnabled
-                                visible:                adsbGrid.adsbSettings.adsbServerConnectEnabled.visible
-                                Layout.columnSpan:      2
-                            }
+                            property var adsbSettings: QGroundControl.settingsManager.adsbVehicleManagerSettings
 
                             QGCLabel {
-                                text:               adsbGrid.adsbSettings.adsbServerHostAddress.shortDescription
-                                visible:            adsbGrid.adsbSettings.adsbServerHostAddress.visible
-                            }
-                            FactTextField {
-                                fact:                   adsbGrid.adsbSettings.adsbServerHostAddress
-                                visible:                adsbGrid.adsbSettings.adsbServerHostAddress.visible
-                                Layout.preferredWidth:  _valueFieldWidth
+                                id:                     warningLabel
+                                Layout.fillWidth:       true
+                                Layout.leftMargin:      _margins
+                                Layout.rightMargin:     _margins
+                                Layout.bottomMargin:    _margins / 2
+                                font.pointSize:         ScreenTools.smallFontPointSize
+                                wrapMode:               Text.WordWrap
+                                text:                   qsTr("Note: These setting are not meant for use with an ADSB transponder which is situated on the vehicle.")
                             }
 
-                            QGCLabel {
-                                text:               adsbGrid.adsbSettings.adsbServerPort.shortDescription
-                                visible:            adsbGrid.adsbSettings.adsbServerPort.visible
+                            SettingsRow {
+                                label:      adsbGrid.adsbSettings.adsbServerConnectEnabled.shortDescription
+                                toggle:     adsbConnectCheck
+                                visible:    adsbGrid.adsbSettings.adsbServerConnectEnabled.visible
+
+                                FactCheckBox {
+                                    id:     adsbConnectCheck
+                                    fact:   adsbGrid.adsbSettings.adsbServerConnectEnabled
+                                }
                             }
-                            FactTextField {
-                                fact:                   adsbGrid.adsbSettings.adsbServerPort
-                                visible:                adsbGrid.adsbSettings.adsbServerPort.visible
-                                Layout.preferredWidth:  _valueFieldWidth
+
+                            SettingsRow {
+                                label:      adsbGrid.adsbSettings.adsbServerHostAddress.shortDescription
+                                visible:    adsbGrid.adsbSettings.adsbServerHostAddress.visible
+
+                                FactTextField {
+                                    Layout.fillWidth:   true
+                                    fact:               adsbGrid.adsbSettings.adsbServerHostAddress
+                                }
+                            }
+
+                            SettingsRow {
+                                label:      adsbGrid.adsbSettings.adsbServerPort.shortDescription
+                                visible:    adsbGrid.adsbSettings.adsbServerPort.visible
+
+                                FactTextField {
+                                    Layout.fillWidth:   true
+                                    fact:               adsbGrid.adsbSettings.adsbServerPort
+                                }
                             }
                         }
                     }

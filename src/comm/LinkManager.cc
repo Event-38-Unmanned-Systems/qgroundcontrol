@@ -208,6 +208,12 @@ void LinkManager::_linkDisconnected(void)
     for (int i=0; i<_rgLinks.count(); i++) {
         if (_rgLinks[i].get() == link) {
             qCDebug(LinkManagerLog) << "LinkManager::_linkDisconnected" << _rgLinks[i]->linkConfiguration()->name() << _rgLinks[i].use_count();
+            // Clear the configuration's link so the UI (Connected tag, Connect/Disconnect/Edit buttons) updates now.
+            // Its weak pointer would otherwise stay valid while anything else still holds the link, with no change signal.
+            SharedLinkConfigurationPtr config = _rgLinks[i]->linkConfiguration();
+            if (config && config->link() == link) {
+                config->setLink(nullptr);
+            }
             _rgLinks.removeAt(i);
             return;
         }
