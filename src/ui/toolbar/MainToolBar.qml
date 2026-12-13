@@ -199,7 +199,10 @@ Rectangle {
 
     QGCFlickable {
         id:                     toolsFlickable
-        anchors.leftMargin:     ScreenTools.defaultFontPixelWidth * ScreenTools.largeFontPointRatio * 1.5
+        // On Android, Plan's toolbar starts closer to the tabs so its Upload button fits on the small screens
+        anchors.leftMargin:     currentToolbar === planViewToolbar && ScreenTools.isAndroid ?
+                                    ScreenTools.defaultFontPixelWidth :
+                                    ScreenTools.defaultFontPixelWidth * ScreenTools.largeFontPointRatio * 1.5
         anchors.left:           viewButtonRow.right
         anchors.bottomMargin:   1
         anchors.top:            parent.top

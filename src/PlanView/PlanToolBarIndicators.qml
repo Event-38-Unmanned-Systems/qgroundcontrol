@@ -11,7 +11,7 @@ import QGroundControl.Palette           1.0
 
 // Toolbar for Plan View
 Item {
-    width: missionStats.width + _margins
+    width: missionStats.width + (_compact ? 0 : _margins)
 
     property var    _planMasterController:      globals.planMasterControllerPlanView
     property var    _currentMissionItem:        globals.currentPlanMissionItem          ///< Mission item to display status for
@@ -32,11 +32,15 @@ Item {
     property bool   _currentItemIsVTOLTakeoff:  _currentMissionItemValid && _currentMissionItem.command == 84
     property bool   _missionValid:              missionItems !== undefined
 
-    property real   _dataFontSize:              ScreenTools.defaultFontPointSize
-    property real   _largeValueWidth:           ScreenTools.defaultFontPixelWidth * 8
-    property real   _mediumValueWidth:          ScreenTools.defaultFontPixelWidth * 4
-    property real   _smallValueWidth:           ScreenTools.defaultFontPixelWidth * 3
-    property real   _labelToValueSpacing:       ScreenTools.defaultFontPixelWidth
+    // On Android the mission statistics use the small font, with column widths and spacing scaled to match, so the
+    // toolbar fits with the Fly/Plan tabs on the small screens. Other platforms keep the stock layout.
+    property bool   _compact:                   ScreenTools.isAndroid
+    property real   _dataFontSize:              _compact ? ScreenTools.smallFontPointSize : ScreenTools.defaultFontPointSize
+    property real   _dataCharWidth:             ScreenTools.defaultFontPixelWidth * (_compact ? ScreenTools.smallFontPointRatio : 1)
+    property real   _largeValueWidth:           _dataCharWidth * 8
+    property real   _mediumValueWidth:          _dataCharWidth * 4
+    property real   _smallValueWidth:           _dataCharWidth * 3
+    property real   _labelToValueSpacing:       _dataCharWidth
     property real   _rowSpacing:                ScreenTools.isMobile ? 1 : 0
     property real   _distance:                  _currentMissionItemValid ? _currentMissionItem.distance : NaN
     property real   _altDifference:             _currentMissionItemValid ? _currentMissionItem.altDifference : NaN
@@ -123,9 +127,9 @@ Item {
         id:                     missionStats
         anchors.top:            parent.top
         anchors.bottom:         parent.bottom
-        anchors.leftMargin:     _margins
+        anchors.leftMargin:     _compact ? 0 : _margins
         anchors.left:           parent.left
-        columnSpacing:          0
+        columnSpacing:          _compact ? ScreenTools.defaultFontPixelWidth * 1.5 : 0    // gap between the Selected Waypoint, Total Mission, Battery and Upload groups
         columns:                4
 
         GridLayout {
@@ -162,7 +166,7 @@ Item {
             QGCLabel {
                 text:                   _distanceText
                 font.pointSize:         _dataFontSize
-                Layout.minimumWidth:    _largeValueWidth
+                Layout.minimumWidth:    _compact ? _mediumValueWidth : _largeValueWidth
             }
 
             QGCLabel { text: qsTr("Gradient:"); font.pointSize: _dataFontSize; }
