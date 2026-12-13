@@ -40,6 +40,9 @@ ColumnLayout {
             else if (_mavlinkCamera.modelName === "ILCE-7RM4A" ){
                 cameraCalc.cameraModel = "Sony A7R IV 24mm";
             }
+            else if (_mavlinkCamera.modelName === "ILX-LR1" ){
+                cameraCalc.cameraModel = "Sony ILX-LR1 24mm";
+            }
             else {
               cameraCalc.cameraModel = _mavlinkCamera.modelName
             }

@@ -471,6 +471,23 @@ const QVariantList& FirmwarePlugin::cameraList(const Vehicle*)
                     "",
                     this);              // parent
         _cameraList.append(QVariant::fromValue(metaData));
+
+        // Same numbers as the A7R IV 24mm entry
+        metaData = new CameraMetaData(
+                    "Sony ILX-LR1 24mm",
+                    tr("Sony"),
+                    tr("Sony ILX-LR1 24mm"),
+                    35.8,               // sensorWidth
+                    23.8,               // sensorHeight
+                    9504,               // imageWidth
+                    6336,               // imageHeight
+                    24,                 // focalLength
+                    true,               // true: landscape orientation
+                    true,               // true: camera is fixed orientation
+                    1.0,                // minimum trigger interval
+                    "",
+                    this);              // parent
+        _cameraList.append(QVariant::fromValue(metaData));
         metaData = new CameraMetaData(
                    "Cannon EOSR5",
                     tr("Cannon"),
